@@ -220,19 +220,22 @@ public enum PrayerTracker {
 
 // MARK: - Khatmah
 
-/// Reading the whole Quran in [days] days from Madani page [startPage], begun on [startedOn].
+/// Reading the whole Quran in [days] days from Madani page [startPage], begun on [startedOn]. [reached] is
+/// the khatmah's own place: reading something else (Al-Kahf on Friday) doesn't move it.
 public struct KhatmahPlan: Codable, Equatable, Sendable {
     public let startedOn: LocalDay
     public let days: Int
     public let startPage: Int
+    public var reached: QuranPosition?
 
     public static let pages = 604
     public static let dayChoices = [7, 10, 15, 20, 30, 60]
 
-    public init(startedOn: LocalDay, days: Int, startPage: Int = 1) {
+    public init(startedOn: LocalDay, days: Int, startPage: Int = 1, reached: QuranPosition? = nil) {
         self.startedOn = startedOn
         self.days = days
         self.startPage = startPage
+        self.reached = reached
     }
 }
 
@@ -255,6 +258,11 @@ public struct QuranPages: Sendable {
         return low + 1
     }
 
+    /// Whether reading at [position] carries on from [reached]: about the same page, or just after it.
+    public func carriesOn(from reached: QuranPosition, to position: QuranPosition) -> Bool {
+        (-1...2).contains(page(of: position) - page(of: reached))
+    }
+
     public func start(of page: Int) -> QuranPosition { starts[min(max(page - 1, 0), starts.count - 1)] }
 }
 
@@ -273,10 +281,10 @@ public struct KhatmahProgress: Sendable {
 
     public var fraction: Double { totalPages == 0 ? 0 : Double(pagesRead) / Double(totalPages) }
 
-    public static func of(_ plan: KhatmahPlan, lastRead: QuranPosition?, pages: QuranPages, today: LocalDay) -> KhatmahProgress {
+    public static func of(_ plan: KhatmahPlan, pages: QuranPages, today: LocalDay) -> KhatmahProgress {
         let total = pages.count - plan.startPage + 1
-        let current = max(lastRead.map(pages.page(of:)) ?? plan.startPage, plan.startPage)
-        let complete = lastRead.map { $0.surah == 114 && $0.ayah >= 6 } ?? false
+        let current = max(plan.reached.map(pages.page(of:)) ?? plan.startPage, plan.startPage)
+        let complete = plan.reached.map { $0.surah == 114 && $0.ayah >= 6 } ?? false
         let read = complete ? total : min(max(current - plan.startPage, 0), total)
         let day = max(plan.startedOn.days(until: today) + 1, 1)
         let days = max(plan.days, 1)

@@ -20,7 +20,7 @@ struct HadithHomeView: View {
                             Section(L("core_ui_daily_fact")) {
                                 VStack(alignment: .leading, spacing: 6) {
                                     Text(fact.text.text(arabic: isArabicUI))
-                                    Text(fact.source.text(arabic: isArabicUI)).font(.footnote).foregroundStyle(.secondary)
+                                    Text(Formats.localDigits(fact.source.text(arabic: isArabicUI))).font(.footnote).foregroundStyle(.secondary)
                                 }
                                 .padding(.vertical, 4)
                             }
@@ -68,7 +68,7 @@ private struct DailyHadithRow: View {
             Text(isArabicUI ? hadith.arabic : hadith.english)
                 .font(isArabicUI ? .custom("Amiri-Regular", size: 19) : .body)
                 .lineLimit(4)
-            Text(hadith.source.text(arabic: isArabicUI)).font(.footnote).foregroundStyle(.secondary)
+            Text(Formats.localDigits(hadith.source.text(arabic: isArabicUI))).font(.footnote).foregroundStyle(.secondary)
         }
         .padding(.vertical, 4)
     }
@@ -101,7 +101,7 @@ struct NawawiDetailView: View {
                 if !isArabicUI {
                     Text(hadith.english).font(.body)
                 }
-                Text(hadith.source.text(arabic: isArabicUI)).font(.footnote).foregroundStyle(.secondary)
+                Text(Formats.localDigits(hadith.source.text(arabic: isArabicUI))).font(.footnote).foregroundStyle(.secondary)
                 ShareLink(item: "\(hadith.arabic)\n\n\(hadith.source.text(arabic: true))") {
                     Label(L("core_ui_share"), systemImage: "square.and.arrow.up")
                 }
@@ -123,7 +123,7 @@ struct FactsView: View {
                 ForEach(facts) { fact in
                     VStack(alignment: .leading, spacing: 6) {
                         Text(fact.text.text(arabic: isArabicUI))
-                        Text(fact.source.text(arabic: isArabicUI)).font(.footnote).foregroundStyle(.secondary)
+                        Text(Formats.localDigits(fact.source.text(arabic: isArabicUI))).font(.footnote).foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 4)
                 }
@@ -246,8 +246,6 @@ struct ArabicBlock: View {
         Text(text)
             .font(.custom("Amiri-Regular", size: size))
             .lineSpacing(size * 0.45)
-            .multilineTextAlignment(.trailing)
-            .frame(maxWidth: .infinity, alignment: .trailing)
-            .environment(\.layoutDirection, .rightToLeft)
+            .arabicBlock()
     }
 }

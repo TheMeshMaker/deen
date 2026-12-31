@@ -213,7 +213,6 @@ final class QuranPlayer {
 /// Player mode's bar: reciter, verse, previous / play-pause / next, close.
 struct PlayerBar: View {
     let surah: Surah
-    var onReciter: () -> Void
     var onClose: () -> Void
     @State private var player = QuranPlayer.shared
     @Environment(AppModel.self) private var model
@@ -221,7 +220,11 @@ struct PlayerBar: View {
     var body: some View {
         let playingHere = player.surah == surah.number
         HStack(spacing: 14) {
-            Button(action: onReciter) {
+            Menu {
+                Picker(L("feature_quran_reciter"), selection: model.binding(\.reciterID)) {
+                    ForEach(Reciter.allCases) { Text($0.name(arabic: isArabicUI)).tag($0.rawValue) }
+                }
+            } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(reciterName).font(.subheadline.weight(.semibold)).lineLimit(1)
                     Text(status(playingHere)).font(.caption).foregroundStyle(.secondary).lineLimit(1)

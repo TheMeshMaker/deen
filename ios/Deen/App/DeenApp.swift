@@ -67,7 +67,7 @@ private struct AlertInputs: Equatable {
 }
 
 enum AppTab: String, Hashable {
-    case today, quran, hadith, adhkar, more, settings, reader, qibla, timetable, tracker, calendar
+    case today, quran, hadith, adhkar, more, settings, reader, page, qibla, timetable, tracker, calendar
 }
 
 /// The tab bar: Liquid Glass, shrinking away as the page scrolls.
@@ -78,13 +78,13 @@ struct MainTabs: View {
     init(initial: AppTab) {
         switch initial {
         case .settings: _tab = State(initialValue: .more)
-        case .reader: _tab = State(initialValue: .quran)
+        case .reader, .page: _tab = State(initialValue: .quran)
         case .qibla, .timetable, .tracker, .calendar: _tab = State(initialValue: .more)
         default: _tab = State(initialValue: initial)
         }
         openSettings = initial == .settings
         openTool = [.qibla, .timetable, .tracker, .calendar].contains(initial) ? initial.rawValue : nil
-        openReader = initial == .reader
+        openReader = initial == .reader || initial == .page
     }
 
     private let openSettings: Bool

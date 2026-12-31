@@ -44,6 +44,10 @@ struct AppSettings: Codable, Equatable {
     /// Prayers ticked off, by the day they belong to ("2026-10-13" → prayers); stays on the phone.
     var prayed: [String: [Prayer]] = [:]
     var khatmah: KhatmahPlan?
+    /// Daily challenges done, by day; stays on the phone like the prayers.
+    var challenges: [String: [ChallengeKind]] = [:]
+    /// The Quran as the mushaf's pages instead of verse by verse.
+    var pageView = false
 
     var isSetUp: Bool { onboardingComplete && location != nil && prayer != nil }
 
@@ -79,6 +83,10 @@ struct AppSettings: Codable, Equatable {
         adhkarCounts = (try? c.decodeIfPresent([String: Int].self, forKey: .adhkarCounts)) ?? [:]
         prayed = (try? c.decodeIfPresent([String: [Prayer]].self, forKey: .prayed)) ?? [:]
         khatmah = try? c.decodeIfPresent(KhatmahPlan.self, forKey: .khatmah)
+        // Plans made before the khatmah kept its own place followed the reader's.
+        if khatmah != nil, khatmah?.reached == nil { khatmah?.reached = lastRead }
+        challenges = (try? c.decodeIfPresent([String: [ChallengeKind]].self, forKey: .challenges)) ?? [:]
+        pageView = (try? c.decodeIfPresent(Bool.self, forKey: .pageView)) ?? false
     }
 }
 
@@ -93,6 +101,7 @@ final class AppModel {
     private(set) var hadith: HadithLibrary?
     private var jalalayn: [Int: [Int: String]]?
     private var pickthall: [Int: [Int: String]]?
+    private var verseIndex: VerseIndex?
     /// Screenshot mode (`-DeenDemo today|more|settings|onboarding`): fixed sample data, nothing saved.
     let demo: String?
     /// A Quran position to open (from a notification, e.g. Al-Kahf on Friday); the Quran tab takes it.
@@ -163,6 +172,30 @@ final class AppModel {
         hadith = await Task.detached(priority: .userInitiated) { try? HadithLibrary.load(hadithFolder: folder, facts: facts) }.value
     }
 
+    // MARK: Reading the Quran
+
+    /// Verses with these words, in the Arabic or in the English meaning. The first search builds the index.
+    func searchVerses(_ query: String) async -> [VerseMatch] {
+        guard let quran else { return [] }
+        if verseIndex == nil { verseIndex = await Task.detached(priority: .userInitiated) { VerseIndex(quran: quran) }.value }
+        if pickthall == nil { pickthall = await Self.table("pickthall") }
+        guard let index = verseIndex else { return [] }
+        let meanings = pickthall ?? [:]
+        return await Task.detached(priority: .userInitiated) { index.search(query, meanings: meanings, limit: 100) }.value
+    }
+
+    /// Remembers where the reader is. Once reading gets to where the khatmah is, everything read on from there
+    /// belongs to it and moves it along; returns whether this reading does ([khatmah]: it already did).
+    func saveReading(at position: QuranPosition, khatmah: Bool) -> Bool {
+        var part = khatmah
+        if let reached = settings.khatmah?.reached, let pages = quran?.pages, pages.carriesOn(from: reached, to: position) { part = true }
+        update { s in
+            s.lastRead = position
+            if part { s.khatmah?.reached = position }
+        }
+        return part
+    }
+
     // MARK: Tafsir
 
     /// The surah's tafsir from the chosen source: al-Jalalayn from the app, the others downloaded once
@@ -213,6 +246,11 @@ final class AppModel {
             s.adhkarCounts[key] = next
             finished = next == total
         }
+        let today = LocalDay.today(in: .current)
+        if finished, DailyChallengePicker.adhkar(on: today) == category, let set = adhkar?.first(where: { $0.id == category }),
+           adhkarDone(in: set) == set.items.count {
+            setChallenge(.adhkar, done: true, day: today)
+        }
         return finished
     }
 
@@ -220,9 +258,40 @@ final class AppModel {
         update { s in s.adhkarCounts = s.adhkarCounts.filter { !$0.key.hasPrefix("\(category)/") } }
     }
 
+    // MARK: Daily challenges
+
+    var challengeHistory: ChallengeStreak.Done {
+        Dictionary(uniqueKeysWithValues: settings.challenges.compactMap { key, list in LocalDay(key: key).map { ($0, Set(list)) } })
+    }
+
+    func challengesDone(on day: LocalDay) -> Set<ChallengeKind> { Set(settings.challenges[day.key] ?? []) }
+
+    /// Ticks one of [day]'s challenges on or off; about a year and a half of history is kept.
+    func setChallenge(_ kind: ChallengeKind, done: Bool, day: LocalDay) {
+        update { Self.setChallenge(&$0, kind, done: done, day: day) }
+    }
+
+    private static func setChallenge(_ s: inout AppSettings, _ kind: ChallengeKind, done: Bool, day: LocalDay) {
+        var set = Set(s.challenges[day.key] ?? [])
+        if done { set.insert(kind) } else { set.remove(kind) }
+        s.challenges[day.key] = set.isEmpty ? nil : ChallengeKind.allCases.filter(set.contains)
+        let oldest = day.adding(days: -550).key
+        s.challenges = s.challenges.filter { $0.key >= oldest }
+    }
+
+    /// Sets the tasbih up for the day's challenge, from zero.
+    func start(_ goal: TasbihGoal) {
+        update { s in
+            s.tasbih.dhikrID = goal.dhikr.rawValue
+            s.tasbih.target = goal.count
+            s.tasbih.count = 0
+        }
+    }
+
     // MARK: Prayer tracker
 
-    /// Ticks [prayer] of [day] as prayed, or unticks it; about a year and a half of history is kept.
+    /// Ticks [prayer] of [day] as prayed, or unticks it; about a year and a half of history is kept. All five
+    /// is one of the daily challenges on some days.
     func setPrayed(_ prayed: Bool, prayer: Prayer, day: LocalDay) {
         guard prayer.isPrayer else { return }
         update { s in
@@ -231,6 +300,9 @@ final class AppModel {
             s.prayed[day.key] = set.isEmpty ? nil : Prayer.prayers.filter(set.contains)
             let oldest = day.adding(days: -550).key
             s.prayed = s.prayed.filter { $0.key >= oldest }
+            if DailyChallengePicker.kinds(on: day).contains(.prayers) {
+                Self.setChallenge(&s, .prayers, done: set.count == Prayer.prayers.count, day: day)
+            }
         }
     }
 
@@ -243,6 +315,11 @@ final class AppModel {
             s.tasbih.count += 1
             s.tasbih.todayTotal += 1
             s.tasbih.allTime += 1
+            let today = LocalDay.today(in: .current)
+            if let goal = DailyChallengePicker.tasbih(on: today), s.tasbih.dhikrID == goal.dhikr.rawValue,
+               s.tasbih.target == goal.count, s.tasbih.count == goal.count {
+                Self.setChallenge(&s, .tasbih, done: true, day: today)
+            }
         }
     }
 
@@ -265,7 +342,10 @@ final class AppModel {
             today.adding(days: -2).key: Prayer.prayers,
             today.adding(days: -3).key: [.fajr, .maghrib, .isha]
         ]
-        s.khatmah = KhatmahPlan(startedOn: today.adding(days: -9), days: 30, startPage: 1)
+        s.khatmah = KhatmahPlan(startedOn: today.adding(days: -9), days: 30, startPage: 1, reached: QuranPosition(surah: 9, ayah: 1))
+        s.challenges = Dictionary(uniqueKeysWithValues: (1...6).map { today.adding(days: -$0) }.map { ($0.key, DailyChallengePicker.kinds(on: $0)) })
+        s.challenges[today.key] = Array(DailyChallengePicker.kinds(on: today).prefix(1))
+        s.pageView = screen == "page"
         return s
     }
 }

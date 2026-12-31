@@ -259,9 +259,8 @@ private struct TodayCards: View {
     @ViewBuilder
     private func khatmah(today: LocalDay) -> some View {
         if let plan = model.settings.khatmah, let pages = model.quran?.pages, pages.count > 0 {
-            let progress = KhatmahProgress.of(plan, lastRead: model.settings.lastRead, pages: pages, today: today)
-            let target = model.settings.lastRead.flatMap { pages.page(of: $0) >= plan.startPage && !progress.complete ? $0 : nil }
-                ?? pages.start(of: progress.todayFrom)
+            let progress = KhatmahProgress.of(plan, pages: pages, today: today)
+            let target = (progress.complete ? nil : plan.reached) ?? pages.start(of: progress.todayFrom)
             NavigationLink { QuranReaderView(start: target) } label: {
                 VStack(spacing: 12) {
                     header(symbol: "book.pages.fill",

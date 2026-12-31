@@ -292,12 +292,106 @@ private func method(_ name: String) -> CalculationMethod {
     #expect(pages.page(of: QuranPosition(surah: 114, ayah: 6)) == 604)
     let start = LocalDay(year: 2026, month: 10, day: 1)
     let plan = KhatmahPlan(startedOn: start, days: 30)
-    let first = KhatmahProgress.of(plan, lastRead: nil, pages: pages, today: start)
+    let first = KhatmahProgress.of(plan, pages: pages, today: start)
     #expect(first.todayFrom == 1 && first.todayTo == 21 && first.pagesLeftToday == 21)
-    let later = KhatmahProgress.of(plan, lastRead: QuranPosition(surah: 2, ayah: 142), pages: pages, today: start.adding(days: 1))
+    func at(_ surah: Int, _ ayah: Int) -> KhatmahPlan {
+        KhatmahPlan(startedOn: start, days: 30, reached: QuranPosition(surah: surah, ayah: ayah))
+    }
+    let later = KhatmahProgress.of(at(2, 142), pages: pages, today: start.adding(days: 1))
     #expect(later.pagesRead == 21)
     #expect(later.todayTo == 41)
-    #expect(KhatmahProgress.of(plan, lastRead: QuranPosition(surah: 114, ayah: 6), pages: pages, today: start).complete)
+    #expect(KhatmahProgress.of(at(114, 6), pages: pages, today: start).complete)
+    // Reading elsewhere leaves the khatmah where it is; reading on from it, a page or two at a time, moves it.
+    let reached = QuranPosition(surah: 2, ayah: 142)
+    #expect(pages.carriesOn(from: reached, to: QuranPosition(surah: 2, ayah: 150)))
+    #expect(!pages.carriesOn(from: reached, to: QuranPosition(surah: 18, ayah: 1)))
+    #expect(!pages.carriesOn(from: reached, to: QuranPosition(surah: 1, ayah: 1)))
+}
+
+private func loadQuran() throws -> Quran {
+    let base = repoRoot.appendingPathComponent("core/content/src/main/assets/quran")
+    return try Quran.load(text: base.appendingPathComponent("quran-uthmani.txt"), meta: base.appendingPathComponent("quran-meta.json"))
+}
+
+@Test func mushafPagesHoldEveryVerseOnce() throws {
+    let quran = try loadQuran()
+    let all = (1...604).flatMap { quran.page($0) }.flatMap(\.ayahs).map { QuranPosition(surah: $0.surah, ayah: $0.number) }
+    #expect(all.count == 6236)
+    #expect(Set(all).count == 6236)
+    #expect(all == all.sorted { ($0.surah, $0.ayah) < ($1.surah, $1.ayah) })
+    #expect(quran.page(604).map(\.surah.number) == [112, 113, 114])
+    #expect(quran.juz(ofPage: 1) == 1 && quran.juz(ofPage: 22) == 2 && quran.juz(ofPage: 604) == 30)
+}
+
+/// The same cases as Android's everydaySpellingFindsTheUthmaniText.
+@Test func everydaySpellingFindsTheUthmaniText() throws {
+    let index = VerseIndex(quran: try loadQuran())
+    let cases: [(String, Int, Int)] = [
+        ("الحمد لله رب العالمين", 1, 2), ("الرحمن الرحيم", 1, 3), ("مالك يوم الدين", 1, 4), ("ويقيمون الصلاة", 2, 3),
+        ("وآتوا الزكاة", 2, 43), ("إبراهيم", 2, 124), ("يا أيها الذين آمنوا", 2, 153), ("شهر رمضان الذي أنزل فيه القرآن", 2, 185),
+        ("الله لا إله إلا هو الحي القيوم", 2, 255), ("السماوات", 2, 255), ("الليل", 2, 164), ("التوراة", 3, 3),
+        ("يسألونك", 2, 189), ("النبيين", 2, 61), ("داود", 2, 251), ("قل هو الله أحد", 112, 1),
+    ]
+    for (words, surah, ayah) in cases {
+        let found = index.search(words, meanings: [:], limit: .max).map(\.position)
+        #expect(found.contains(QuranPosition(surah: surah, ayah: ayah)), "\(words) not found in \(surah):\(ayah)")
+    }
+    let meaning = index.search("lord of the worlds", meanings: [1: [2: "Praise be to Allah, Lord of the Worlds,"]], limit: 5)
+    #expect(meaning.first?.position == QuranPosition(surah: 1, ayah: 2))
+    #expect(index.search("قال", meanings: [:], limit: 7).count == 7)
+}
+
+/// The same draw as on Android, which asserts these days too (DailyChallengesTest).
+@Test func dailyChallengesMatchAndroid() {
+    func kinds(_ key: String) -> [ChallengeKind] { DailyChallengePicker.kinds(on: LocalDay(key: key)!) }
+    #expect(kinds("2026-12-31") == [.quran, .adhkar, .sunnah])
+    #expect(kinds("2027-01-02") == [.tasbih, .dua, .hadith])
+    #expect(kinds("2027-01-07") == [.adhkar, .quran, .tasbih])
+    let tasbih = DailyChallengePicker.tasbih(on: LocalDay(key: "2027-01-07")!)
+    #expect(tasbih?.dhikr == .hawqala && tasbih?.count == 33)
+    #expect(DailyChallengePicker.quran(on: LocalDay(key: "2027-01-04")!) == .threeQuls)
+    #expect(DailyChallengePicker.adhkar(on: LocalDay(key: "2026-12-31")!) == "sleep")
+    // Three different ones every day, over a year.
+    let year = (0..<365).map { DailyChallengePicker.kinds(on: LocalDay(year: 2027, month: 1, day: 1).adding(days: $0)) }
+    #expect(year.allSatisfy { Set($0).count == 3 })
+}
+
+@Test func challengeStreaks() {
+    let today = LocalDay(year: 2027, month: 1, day: 10)
+    let all = Set(ChallengeKind.allCases.prefix(3))
+    var done: ChallengeStreak.Done = [:]
+    #expect(ChallengeStreak.current(done, today: today) == 0 && ChallengeStreak.best(done) == 0)
+    for back in 1...4 { done[today.adding(days: -back)] = all }
+    // Today still open doesn't break the streak; a day with only two done does.
+    #expect(ChallengeStreak.current(done, today: today) == 4)
+    done[today] = all
+    #expect(ChallengeStreak.current(done, today: today) == 5)
+    done[today.adding(days: -2)] = Set(all.prefix(2))
+    #expect(ChallengeStreak.current(done, today: today) == 2)
+    #expect(ChallengeStreak.best(done) == 2)
+}
+
+/// In the far north the sun stays up (or down) for weeks: every day must still have six times in order.
+@Test func polarDaysHaveSixTimesInOrder() {
+    let places = [
+        "London": Coordinates(latitude: 51.5, longitude: -0.12), "Oslo": Coordinates(latitude: 59.91, longitude: 10.75),
+        "Reykjavik": Coordinates(latitude: 64.15, longitude: -21.94), "Tromsø": Coordinates(latitude: 69.65, longitude: 18.96),
+        "Murmansk": Coordinates(latitude: 68.97, longitude: 33.09), "Longyearbyen": Coordinates(latitude: 78.22, longitude: 15.65),
+        "Ushuaia": Coordinates(latitude: -54.8, longitude: -68.3),
+    ]
+    for (name, at) in places {
+        for method in CalculationMethod.allCases {
+            for rule in HighLatitudeRule.allCases {
+                let bad = stride(from: 0, to: 365, by: 5).map { LocalDay(year: 2026, month: 1, day: 1).adding(days: $0) }.filter { day in
+                    guard let times = PrayerEngine.day(year: day.year, month: day.month, day: day.day, at: at,
+                                                       settings: PrayerSettings(method: method, highLatitudeRule: rule)) else { return true }
+                    let all = Prayer.allCases.map { times[$0] }
+                    return all != all.sorted()
+                }
+                #expect(bad.isEmpty, "\(name) \(method) \(rule): \(bad.count) bad days, first \(bad.first?.key ?? "")")
+            }
+        }
+    }
 }
 
 @Test func kahfReminderOnFridayMorning() throws {

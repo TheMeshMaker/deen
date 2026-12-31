@@ -49,6 +49,20 @@ final class WalkthroughTests: XCTestCase {
             app.swipeDown(velocity: .fast)
             pause(1)
         }
+        // The same place as a page of the mushaf; swiping right turns to the next page.
+        element("readerMenu").tapIfHittable()
+        pause(1)
+        app.buttons["Page view"].tapIfHittable()
+        let number = element("pageNumber")
+        if number.waitForExistence(timeout: 5) {
+            pause(3)
+            let before = number.label
+            element("mushaf").swipeRight()
+            pause(3)
+            XCTAssertNotEqual(number.label, before, "Swiping didn't turn the page")
+        } else {
+            XCTFail("The page view didn't open")
+        }
         back()
 
         // Hadith: an-Nawawi's Forty.

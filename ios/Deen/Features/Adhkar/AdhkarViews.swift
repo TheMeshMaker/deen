@@ -12,39 +12,6 @@ struct TasbihState: Codable, Equatable {
     var allTime = 0
 }
 
-/// The tasbih's built-in phrases (as on Android).
-enum TasbihDhikr: String, CaseIterable, Identifiable {
-    case subhanallah, alhamdulillah, allahuakbar, tahlil, istighfar, subhanallahi_wabihamdihi, hawqala, salawat
-
-    var id: String { rawValue }
-
-    var arabic: String {
-        switch self {
-        case .subhanallah: return "سُبْحَانَ اللَّهِ"
-        case .alhamdulillah: return "الْحَمْدُ لِلَّهِ"
-        case .allahuakbar: return "اللَّهُ أَكْبَرُ"
-        case .tahlil: return "لَا إِلَهَ إِلَّا اللَّهُ"
-        case .istighfar: return "أَسْتَغْفِرُ اللَّهَ"
-        case .subhanallahi_wabihamdihi: return "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ"
-        case .hawqala: return "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ"
-        case .salawat: return "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ"
-        }
-    }
-
-    var english: String {
-        switch self {
-        case .subhanallah: return "Glory be to Allah"
-        case .alhamdulillah: return "Praise be to Allah"
-        case .allahuakbar: return "Allah is the Greatest"
-        case .tahlil: return "There is no god but Allah"
-        case .istighfar: return "I seek Allah's forgiveness"
-        case .subhanallahi_wabihamdihi: return "Glory and praise be to Allah"
-        case .hawqala: return "No power or strength except through Allah"
-        case .salawat: return "Blessings and peace upon our Prophet Muhammad"
-        }
-    }
-}
-
 /// Today's date as a key (adhkar counts and the tasbih's daily total start again each day).
 var todayKey: String {
     let c = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: Date())
@@ -86,6 +53,7 @@ struct AdhkarHomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
+                    if let categories = model.adhkar { DailyChallengesCard(categories: categories) }
                     NavigationLink { TasbihView() } label: { tasbihCard }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("tasbihCard")
@@ -268,9 +236,7 @@ private struct DhikrCard: View {
             Text(arabic)
                 .font(.custom(dhikr.isQuran ? "AmiriQuran-Regular" : "Amiri-Regular", size: 22))
                 .lineSpacing(10)
-                .multilineTextAlignment(.trailing)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .environment(\.layoutDirection, .rightToLeft)
+                .arabicBlock()
             if !isArabicUI {
                 Text(dhikr.translation).font(.body).foregroundStyle(.secondary)
             }
@@ -308,7 +274,7 @@ private struct DhikrCard: View {
                 .animation(.snappy, value: count)
             }
             if showSource {
-                Text(dhikr.reference.text(arabic: isArabicUI)).font(.footnote).foregroundStyle(.secondary)
+                Text(Formats.localDigits(dhikr.reference.text(arabic: isArabicUI))).font(.footnote).foregroundStyle(.secondary)
             }
         }
         .padding(18)

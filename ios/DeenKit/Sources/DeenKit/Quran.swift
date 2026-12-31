@@ -38,6 +38,12 @@ public struct QuranPosition: Codable, Hashable, Sendable {
     }
 }
 
+/// The verses of one surah that are on a page.
+public struct PagePart: Sendable {
+    public let surah: Surah
+    public let ayahs: [Ayah]
+}
+
 /// The Tanzil Uthmani text and metadata, read from the same asset files as Android
 /// (core/content/src/main/assets/quran). The text is never altered (Tanzil licence).
 public final class Quran: @unchecked Sendable {
@@ -57,6 +63,24 @@ public final class Quran: @unchecked Sendable {
     public func surah(_ number: Int) -> Surah? { surahs.indices.contains(number - 1) ? surahs[number - 1] : nil }
 
     public func ayahs(of surah: Int) -> [Ayah] { verses[surah] ?? [] }
+
+    /// The surahs, or parts of them, on the Madani page [number] (1-based).
+    public func page(_ number: Int) -> [PagePart] {
+        let from = pages.start(of: number)
+        let next = number < pages.count ? pages.start(of: number + 1) : QuranPosition(surah: 115, ayah: 1)
+        return (from.surah...min(next.surah, 114)).compactMap { s in
+            guard let surah = surah(s) else { return nil }
+            let on = ayahs(of: s).filter { a in
+                (from.surah, from.ayah) <= (s, a.number) && (s, a.number) < (next.surah, next.ayah)
+            }
+            return on.isEmpty ? nil : PagePart(surah: surah, ayahs: on)
+        }
+    }
+
+    /// The juz that Madani page [number] is in: the last one that has started by the page's first verse.
+    public func juz(ofPage number: Int) -> Int {
+        juz.last { pages.page(of: QuranPosition(surah: $0.surah, ayah: $0.ayah)) <= number }?.juz ?? 1
+    }
 
     /// Juz that start in [surah], by verse number.
     public func juzStarts(in surah: Int) -> [Int: Int] {

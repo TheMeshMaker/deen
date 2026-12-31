@@ -13,6 +13,8 @@ struct QuranHomeView: View {
     @State private var section: Section = .surahs
     @State private var path: [QuranPosition] = []
     @State private var planning = false
+    /// Verses with the words typed; nil until there are at least two letters to look for.
+    @State private var verses: [VerseMatch]?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -36,6 +38,15 @@ struct QuranHomeView: View {
             guard let position = model.pendingReader else { return }
             path = [position]
             model.pendingReader = nil
+        }
+        .task(id: query) {
+            verses = nil
+            let words = query.trimmingCharacters(in: .whitespaces)
+            guard words.count >= 2, !words.allSatisfy(\.isNumber) else { return }
+            try? await Task.sleep(for: .milliseconds(250))
+            guard !Task.isCancelled else { return }
+            let found = await model.searchVerses(words)
+            if !Task.isCancelled { verses = found }
         }
     }
 
@@ -107,6 +118,16 @@ struct QuranHomeView: View {
                 }
                 .onDelete { offsets in model.update { $0.bookmarks.remove(atOffsets: offsets) } }
             }
+            if let verses, !verses.isEmpty {
+                SwiftUI.Section(L("feature_quran_found_verses")) {
+                    ForEach(verses) { match in
+                        Button { path.append(match.position) } label: { VerseRow(match: match, surah: quran.surah(match.position.surah)) }
+                            .foregroundStyle(.primary)
+                    }
+                }
+            } else if verses != nil, quran.search(query).isEmpty {
+                Text(L("feature_quran_found_nothing")).foregroundStyle(.secondary)
+            }
         }
         .searchable(text: $query, prompt: L("feature_quran_search"))
     }
@@ -129,6 +150,21 @@ private struct SurahRow: View {
                 Text(surah.arabicName).font(.custom("Amiri-Regular", size: 22)).foregroundStyle(.tint)
             }
         }
+    }
+}
+
+/// A verse found by searching: its words, the English meaning if that is what matched, and where it is.
+private struct VerseRow: View {
+    let match: VerseMatch
+    let surah: Surah?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(match.text).font(.custom("AmiriQuran-Regular", size: 21)).lineLimit(2).arabicBlock()
+            if let meaning = match.meaning { Text(meaning).font(.subheadline).lineLimit(3) }
+            Text(L("feature_quran_position", surah?.title ?? "", "\(match.position.ayah)")).font(.footnote).foregroundStyle(.tint)
+        }
+        .padding(.vertical, 4)
     }
 }
 
@@ -169,7 +205,7 @@ private struct KhatmahRow: View {
     var body: some View {
         let zone = model.settings.location?.timeZone ?? .current
         if let khatmah = model.settings.khatmah, quran.pages.count > 0 {
-            let progress = KhatmahProgress.of(khatmah, lastRead: model.settings.lastRead, pages: quran.pages, today: .today(in: zone))
+            let progress = KhatmahProgress.of(khatmah, pages: quran.pages, today: .today(in: zone))
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 14) {
                     Image(systemName: "rosette").font(.title2).frame(width: 44, height: 44).glassEffect(.regular.tint(.accentColor.opacity(0.3)), in: .circle)
@@ -199,8 +235,7 @@ private struct KhatmahRow: View {
                     Spacer()
                     if !progress.complete {
                         Button(L("feature_quran_khatmah_read")) {
-                            let last = model.settings.lastRead.flatMap { quran.pages.page(of: $0) >= khatmah.startPage ? $0 : nil }
-                            open(last ?? quran.pages.start(of: progress.todayFrom))
+                            open(khatmah.reached ?? quran.pages.start(of: progress.todayFrom))
                         }
                         .buttonStyle(.glassProminent)
                     }
@@ -267,11 +302,9 @@ private struct KhatmahSheet: View {
 
     private func start() {
         let zone = model.settings.location?.timeZone ?? .current
-        let page = fromHere ? model.settings.lastRead.flatMap { model.quran?.pages.page(of: $0) } ?? 1 : 1
-        model.update { s in
-            if !fromHere { s.lastRead = QuranPosition(surah: 1, ayah: 1) }
-            s.khatmah = KhatmahPlan(startedOn: .today(in: zone), days: days, startPage: page)
-        }
+        let from = (fromHere ? model.settings.lastRead : nil) ?? QuranPosition(surah: 1, ayah: 1)
+        let page = model.quran?.pages.page(of: from) ?? 1
+        model.update { $0.khatmah = KhatmahPlan(startedOn: .today(in: zone), days: days, startPage: page, reached: from) }
         dismiss()
     }
 }

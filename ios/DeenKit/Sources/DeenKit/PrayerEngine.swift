@@ -30,16 +30,21 @@ public struct NextPrayer: Sendable, Equatable {
 public enum PrayerEngine {
     static let ramadanIshaExtensionMinutes = 30
     static let highLatitudeThreshold = 48.0
+    /// Below this the sun rises and sets every day of the year, with room for Asr in between.
+    static let polarLatitude = 60.0
+    static let latitudeStep = 0.5
 
     /// Times for the Gregorian date [year]-[month]-[day] at [coordinates].
     public static func day(year: Int, month: Int, day: Int, at coordinates: Coordinates, settings: PrayerSettings) -> PrayerDay? {
         var parameters = settings.method.adhanMethod.params
         parameters.madhab = settings.asrMethod == .hanafi ? .hanafi : .shafi
         parameters.highLatitudeRule = settings.highLatitudeRule.adhanRule(latitude: coordinates.latitude)
-        parameters.adjustments = adjustments(year: year, month: month, day: day, settings: settings)
         let date = DateComponents(year: year, month: month, day: day)
+        // Found without the user's own minute adjustments, which must not decide it.
+        let latitude = usableLatitude(coordinates, date: date, parameters: parameters)
+        parameters.adjustments = adjustments(year: year, month: month, day: day, settings: settings)
         guard let times = Adhan.PrayerTimes(
-            coordinates: Adhan.Coordinates(latitude: coordinates.latitude, longitude: coordinates.longitude),
+            coordinates: Adhan.Coordinates(latitude: latitude, longitude: coordinates.longitude),
             date: date,
             calculationParameters: parameters
         ) else { return nil }
@@ -47,6 +52,25 @@ public enum PrayerEngine {
             .fajr: times.fajr, .sunrise: times.sunrise, .dhuhr: times.dhuhr,
             .asr: times.asr, .maghrib: times.maghrib, .isha: times.isha
         ])
+    }
+
+    /// Near the poles there are weeks when the sun never rises or never sets, and days around them when it
+    /// barely clears the horizon, so that Asr would come after Maghrib. Those days take the times of the
+    /// nearest latitude that has all six in order (aqrab al-bilad, "the nearest land"), as on Android.
+    private static func usableLatitude(_ coordinates: Coordinates, date: DateComponents, parameters: CalculationParameters) -> Double {
+        var latitude = coordinates.latitude
+        while abs(latitude) > polarLatitude {
+            if let t = Adhan.PrayerTimes(
+                coordinates: Adhan.Coordinates(latitude: latitude, longitude: coordinates.longitude),
+                date: date,
+                calculationParameters: parameters
+            ) {
+                let times = [t.fajr, t.sunrise, t.dhuhr, t.asr, t.maghrib, t.isha]
+                if zip(times, times.dropFirst()).allSatisfy({ $0 < $1 }) { break }
+            }
+            latitude -= latitude > 0 ? latitudeStep : -latitudeStep
+        }
+        return latitude
     }
 
     /// Today's times where the user is, plus the next prayer (across midnight too).

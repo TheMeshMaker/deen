@@ -32,6 +32,7 @@ shot 03-today-andalus -DeenDemo today -DeenTheme andalus
 shot 04-more -DeenDemo more
 shot 04b-quran -DeenDemo quran
 shot 04c-reader -DeenDemo reader
+shot 04c-page -DeenDemo page
 shot 04d-hadith -DeenDemo hadith
 shot 04e-adhkar -DeenDemo adhkar
 shot 04f-qibla -DeenDemo qibla
@@ -40,6 +41,8 @@ shot 04h-tracker -DeenDemo tracker
 shot 04i-calendar -DeenDemo calendar
 shot 05-settings -DeenDemo settings
 shot 06-today-arabic -DeenDemo today -AppleLanguages "(ar)" -AppleLocale ar_SA
+shot 06b-page-arabic -DeenDemo page -AppleLanguages "(ar)" -AppleLocale ar_SA
+shot 06c-adhkar-arabic -DeenDemo adhkar -AppleLanguages "(ar)" -AppleLocale ar_SA
 shot 07-welcome-urdu -DeenDemo onboarding -AppleLanguages "(ur)" -AppleLocale ur_PK
 shot 08-today-french -DeenDemo today -DeenTheme rose -AppleLanguages "(fr)" -AppleLocale fr_FR
 
