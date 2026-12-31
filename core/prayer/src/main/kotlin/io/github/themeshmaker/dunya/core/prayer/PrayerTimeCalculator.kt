@@ -6,6 +6,7 @@
 package io.github.themeshmaker.dunya.core.prayer
 
 import com.batoulapps.adhan2.CalculationMethod as AdhanMethod
+import com.batoulapps.adhan2.CalculationParameters
 import com.batoulapps.adhan2.Coordinates as AdhanCoordinates
 import com.batoulapps.adhan2.HighLatitudeRule as AdhanHighLatitudeRule
 import com.batoulapps.adhan2.Madhab as AdhanMadhab
@@ -22,23 +23,20 @@ import io.github.themeshmaker.dunya.core.model.PrayerSettings
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlin.math.abs
+import kotlin.math.sign
 import kotlin.time.toJavaInstant
 
 /** Offline prayer times via adhan2 (docs/BLUEPRINT.md §7). Pure function of its inputs. */
 class PrayerTimeCalculator @Inject constructor(private val hijriCalendar: HijriCalendar) {
 
     fun prayerDay(date: LocalDate, coordinates: Coordinates, settings: PrayerSettings): PrayerDay {
-        val adhanCoordinates = AdhanCoordinates(coordinates.latitude, coordinates.longitude)
         val parameters = settings.method.toAdhan().parameters.copy(
             madhab = settings.asrMethod.toAdhan(),
             highLatitudeRule = settings.highLatitudeRule.toAdhan(coordinates),
             prayerAdjustments = adjustmentsFor(date, settings)
         )
-        val times = PrayerTimes(
-            adhanCoordinates,
-            DateComponents(date.year, date.monthValue, date.dayOfMonth),
-            parameters
-        )
+        val day = DateComponents(date.year, date.monthValue, date.dayOfMonth)
+        val times = PrayerTimes(AdhanCoordinates(usableLatitude(coordinates, day, parameters), coordinates.longitude), day, parameters)
         return PrayerDay(
             date = date,
             times = mapOf(
@@ -50,6 +48,28 @@ class PrayerTimeCalculator @Inject constructor(private val hijriCalendar: HijriC
                 Prayer.ISHA to times.isha.toJavaInstant()
             )
         )
+    }
+
+    /**
+     * Near the poles there are weeks when the sun never rises or never sets (adhan2 throws), and days
+     * around them when it barely clears the horizon, so that Asr would come after Maghrib. Those days take
+     * the times of the nearest latitude that has all six in order (aqrab al-bilad, "the nearest land").
+     */
+    private fun usableLatitude(coordinates: Coordinates, date: DateComponents, parameters: CalculationParameters): Double {
+        // The user's own minute adjustments must not decide this.
+        val plain = parameters.copy(prayerAdjustments = PrayerAdjustments())
+        var latitude = coordinates.latitude
+        while (abs(latitude) > POLAR_LATITUDE && !hasAllTimes(AdhanCoordinates(latitude, coordinates.longitude), date, plain)) {
+            latitude -= sign(latitude) * LATITUDE_STEP
+        }
+        return latitude
+    }
+
+    private fun hasAllTimes(coordinates: AdhanCoordinates, date: DateComponents, parameters: CalculationParameters): Boolean = try {
+        val t = PrayerTimes(coordinates, date, parameters)
+        listOf(t.fajr, t.sunrise, t.dhuhr, t.asr, t.maghrib, t.isha).zipWithNext().all { (a, b) -> a < b }
+    } catch (_: IllegalStateException) {
+        false
     }
 
     private fun adjustmentsFor(date: LocalDate, settings: PrayerSettings): PrayerAdjustments {
@@ -76,6 +96,10 @@ class PrayerTimeCalculator @Inject constructor(private val hijriCalendar: HijriC
     private companion object {
         const val RAMADAN_ISHA_EXTENSION_MINUTES = 30
         const val HIGH_LATITUDE_THRESHOLD = 48.0
+
+        /** Below this the sun rises and sets every day of the year, with room for Asr in between. */
+        const val POLAR_LATITUDE = 60.0
+        const val LATITUDE_STEP = 0.5
     }
 
     private fun CalculationMethod.toAdhan(): AdhanMethod = when (this) {

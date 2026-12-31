@@ -28,11 +28,14 @@ import io.github.themeshmaker.dunya.core.model.Reciter
 import io.github.themeshmaker.dunya.core.model.Surah
 import io.github.themeshmaker.dunya.core.model.TafsirEntry
 import io.github.themeshmaker.dunya.core.model.TafsirSource
+import io.github.themeshmaker.dunya.core.model.VerseMatch
 import java.time.Clock
 import java.time.LocalDate
+import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -43,6 +46,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -61,12 +65,14 @@ data class QuranHomeUiState(
     val tab: QuranTab = QuranTab.SURAHS,
     val khatmah: KhatmahPlan? = null,
     val pages: QuranPages? = null,
-    val today: LocalDate? = null
+    val today: LocalDate? = null,
+    /** Verses containing the query. */
+    val matches: List<VerseMatch> = emptyList()
 ) {
     fun surah(number: Int): Surah? = surahs.getOrNull(number - 1)
 
     val khatmahProgress: KhatmahProgress?
-        get() = if (khatmah != null && pages != null && today != null) KhatmahProgress.of(khatmah, lastRead, pages, today) else null
+        get() = if (khatmah != null && pages != null && today != null) KhatmahProgress.of(khatmah, pages, today) else null
 
     /** Matches the number, the Arabic name (diacritics ignored), the transliteration or the English meaning. */
     val filtered: List<Surah>
@@ -77,13 +83,17 @@ data class QuranHomeUiState(
             val plain = q.filter { it.isLetterOrDigit() }.lowercase()
             return surahs.filter { s ->
                 s.number == number ||
-                    s.arabicName.contains(q) ||
-                    s.transliteration.filter { it.isLetterOrDigit() }.lowercase().contains(plain) ||
+                    looseArabic(s.arabicName).contains(looseArabic(q)) ||
+                    (plain.isNotEmpty() && s.transliteration.filter { it.isLetterOrDigit() }.lowercase().contains(plain)) ||
                     s.translation.lowercase().contains(q.lowercase())
             }
         }
 }
 
+/** Alifs with and without hamza, and ta marbuta or ha, are typed interchangeably. */
+private fun looseArabic(text: String): String = text.replace(Regex("[أإآٱ]"), "ا").replace('ة', 'ه').replace('ى', 'ي')
+
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class QuranHomeViewModel @Inject constructor(
     private val content: ContentRepository,
@@ -102,19 +112,28 @@ class QuranHomeViewModel @Inject constructor(
         }
     }
 
+    private val matches = query.map { it.trim() }.distinctUntilChanged().mapLatest { text ->
+        if (text.length < 2 || text.all { it.isDigit() }) return@mapLatest emptyList()
+        delay(TYPING_PAUSE_MS)
+        content.searchQuran(text, MAX_MATCHES)
+    }.onStart { emit(emptyList()) }
+
     val uiState: StateFlow<QuranHomeUiState> = combine(surahs, activity.activity, query, tab, pages) { (s, j), a, q, t, p ->
-        QuranHomeUiState(s, j, a.lastRead, a.bookmarks, q, t, a.khatmah, p, LocalDate.now(clock))
+        QuranHomeUiState(s, j, a.lastRead, a.bookmarks, q, t, a.khatmah, p, today())
+    }.combine(matches) { state, found ->
+        state.copy(matches = found)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), QuranHomeUiState())
 
     /** Starts a khatmah of [days] days, from Al-Fatiha or from the page the reader is on. */
     fun startKhatmah(days: Int, fromCurrentPage: Boolean) {
         viewModelScope.launch {
             val state = uiState.value
-            val start = if (fromCurrentPage) state.lastRead?.let { state.pages?.pageOf(it) } ?: 1 else 1
-            if (!fromCurrentPage) activity.setLastRead(QuranPosition(1, 1))
-            activity.setKhatmah(KhatmahPlan(LocalDate.now(clock), days, start))
+            val from = state.lastRead?.takeIf { fromCurrentPage } ?: QuranPosition(1, 1)
+            activity.setKhatmah(KhatmahPlan(today(), days, state.pages?.pageOf(from) ?: 1, from))
         }
     }
+
+    private fun today(): LocalDate = LocalDate.now(clock.withZone(ZoneId.systemDefault()))
 
     fun endKhatmah() {
         viewModelScope.launch { activity.setKhatmah(null) }
@@ -127,6 +146,11 @@ class QuranHomeViewModel @Inject constructor(
 
     fun setTab(value: QuranTab) {
         tab.value = value
+    }
+
+    private companion object {
+        const val TYPING_PAUSE_MS = 250L
+        const val MAX_MATCHES = 100
     }
 }
 
@@ -155,6 +179,17 @@ data class TafsirState(
     val unavailable: Boolean = false
 )
 
+/** Remembers where the reader is, and moves the khatmah along when this reading is part of it. */
+internal class ReadingPlace(private val activity: ActivityRepository, private val pages: QuranPages) {
+    private var khatmah = false
+
+    suspend fun save(position: QuranPosition) {
+        // Once the reader gets to where the khatmah is, everything read on from there belongs to it.
+        khatmah = khatmah || activity.activity.first().khatmah?.reached?.let { pages.carriesOn(it, position) } == true
+        activity.setLastRead(position, khatmah)
+    }
+}
+
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class QuranReaderViewModel @Inject constructor(
@@ -172,7 +207,9 @@ class QuranReaderViewModel @Inject constructor(
     /** Player mode: the bar with play / pause and the green word that follows the recitation. */
     val playerMode = MutableStateFlow(false)
 
-    val audioState: StateFlow<QuranAudioState> = audio.state
+    /** Without the position, which changes 30 times a second: only [highlight] follows that. */
+    val audioState: StateFlow<QuranAudioState> = audio.state.map { it.copy(positionMs = 0) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), audio.state.value)
 
     /** Which word to light up, recomputed as the recitation moves (only for this surah). */
     val highlight: StateFlow<Highlight?> = audio.state
@@ -196,8 +233,9 @@ class QuranReaderViewModel @Inject constructor(
         }
         // Remember where the reader is, but not on every frame of a fling.
         viewModelScope.launch {
+            val place = ReadingPlace(activity, QuranPages(content.pageStarts()))
             visibleAyah.filterNotNull().distinctUntilChanged().debounce(SAVE_DELAY_MS).collect { ayah ->
-                activity.setLastRead(QuranPosition(route.surah, ayah))
+                place.save(QuranPosition(route.surah, ayah))
             }
         }
     }
@@ -209,6 +247,14 @@ class QuranReaderViewModel @Inject constructor(
     ) { l, bookmarks, reading ->
         ReaderUiState(l?.first, l?.second.orEmpty(), l?.third.orEmpty(), bookmarks, reading, route.ayah.coerceAtLeast(1))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ReaderUiState(startAyah = route.ayah.coerceAtLeast(1)))
+
+    /** Remembers the choice between page view and verse by verse, then runs [then]. */
+    fun setPageView(on: Boolean, then: () -> Unit) {
+        viewModelScope.launch {
+            userData.setReadingSettings(userData.userData.first().reading.copy(pageView = on))
+            then()
+        }
+    }
 
     fun onVisible(ayah: Int) {
         visibleAyah.value = ayah

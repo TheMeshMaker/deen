@@ -27,7 +27,7 @@
         <item quantity="other">اذان کو %1$d منٹ ہو گئے۔ وقت پر نماز اللہ کے سب سے پسندیدہ اعمال میں سے ہے۔</item>
     </plurals>
     <string name="core_alarm_after_action">نماز کے بعد کے اذکار</string>
-    <string name="core_alarm_voice_default">دین</string>
+    <string name="core_alarm_voice_default">مسجد الحرام، مکہ</string>
     <string name="core_alarm_voice_traditional">روایتی</string>
     <string name="core_alarm_voice_aaqib">عاقب عزیز</string>
     <string name="core_alarm_voice_custom">آپ کی اپنی ریکارڈنگ</string>

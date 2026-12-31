@@ -69,7 +69,9 @@ data class ReadingSettings(
     /** Quran recitation voice; see [Reciter]. */
     val reciterId: String = Reciter.ALAFASY.id,
     /** Tafsir shown first; see [TafsirSource]. */
-    val tafsirId: String = TafsirSource.JALALAYN.id
+    val tafsirId: String = TafsirSource.JALALAYN.id,
+    /** Read the Quran page by page, laid out like the Madani mushaf, instead of verse by verse. */
+    val pageView: Boolean = false
 ) {
     companion object {
         val SCALE_RANGE: ClosedFloatingPointRange<Float> = 0.8f..1.6f

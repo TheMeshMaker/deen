@@ -44,19 +44,38 @@ class AlertScheduler @Inject constructor(
 
     fun canScheduleExact(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
 
-    /** Recomputes the plan and replaces every scheduled alarm. Safe to call any number of times. */
+    /**
+     * Recomputes the plan and replaces every scheduled alarm. Safe to call any number of times: an
+     * alarm that is due but that the phone hasn't delivered yet (inexact alarms run late) keeps its
+     * slot, instead of being pushed to tomorrow just because the app was opened.
+     */
     suspend fun rescheduleAll(reason: String) = mutex.withLock {
+        val now = clock.instant()
         val inputs = state.inputs()
-        val plan = inputs?.let { planner.plan(clock.instant(), it.location, it.prayerSettings, it.alertSettings) }.orEmpty()
+        val due = if (inputs == null) emptyList() else overdue(now, inputs)
+        val dueSlots = due.map { AlertIntents.requestCode(it.prayer, it.kind) }.toSet()
+        val plan = inputs?.let { planner.plan(now, it.location, it.prayerSettings, it.alertSettings) }.orEmpty()
+            .filter { AlertIntents.requestCode(it.prayer, it.kind) !in dueSlots }
         val useAlarmClock = inputs?.alertSettings?.useAlarmClock ?: true
 
-        val wanted = plan.map { AlertIntents.requestCode(it.prayer, it.kind) }.toSet()
+        val wanted = dueSlots + plan.map { AlertIntents.requestCode(it.prayer, it.kind) }
         AlertIntents.allSlots
             .filter { (prayer, kind) -> kind != AlertKind.TEST && AlertIntents.requestCode(prayer, kind) !in wanted }
             .forEach { (prayer, kind) -> cancel(prayer, kind) }
         plan.forEach { schedule(it, useAlarmClock) }
-        state.setPlanned(plan)
-        Log.i(TAG, "Rescheduled ${plan.size} alerts ($reason), exact=${canScheduleExact()}")
+        state.setPlanned(due + plan)
+        Log.i(TAG, "Rescheduled ${plan.size} alerts ($reason), ${due.size} still due, exact=${canScheduleExact()}")
+    }
+
+    /** [alert] has arrived: its slot is free for the next occurrence. */
+    suspend fun delivered(alert: PlannedAlert) = mutex.withLock { state.setPlanned(state.planned() - alert) }
+
+    /** Alarms whose time has just passed, still wanted by the current settings and still held by the system. */
+    private suspend fun overdue(now: Instant, inputs: AlarmInputs): List<PlannedAlert> {
+        val undelivered = state.planned().filter { !it.at.isAfter(now) && it.at.isAfter(now.minus(MISSED_GRACE)) }
+        if (undelivered.isEmpty()) return emptyList()
+        val stillWanted = planner.plan(now.minus(MISSED_GRACE), inputs.location, inputs.prayerSettings, inputs.alertSettings)
+        return undelivered.filter { it in stillWanted && pendingIntent(it, PendingIntent.FLAG_NO_CREATE) != null }
     }
 
     /** "Test adhan in 1 minute": a real alarm through the same path as prayer alerts. */

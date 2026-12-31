@@ -152,7 +152,7 @@ object DeenTextStyles {
         fontFamily = QuranFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 26.sp,
-        lineHeight = 54.sp,
+        lineHeight = 58.sp,
         textDirection = TextDirection.Rtl
     )
 }

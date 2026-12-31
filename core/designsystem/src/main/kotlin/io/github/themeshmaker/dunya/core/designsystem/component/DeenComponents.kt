@@ -31,6 +31,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,6 +42,8 @@ import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -77,6 +82,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -237,7 +243,7 @@ private fun DeenBarScaffold(
             contentColor = MaterialTheme.colorScheme.onBackground,
             topBar = {
                 TopAppBar(
-                    title = { Text(title, style = smallStyle, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    title = { FitText(title, smallStyle) },
                     navigationIcon = navigationIcon,
                     actions = actions,
                     colors = colors
@@ -260,7 +266,7 @@ private fun DeenBarScaffold(
         contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
             LargeTopAppBar(
-                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { FitText(title, LocalTextStyle.current, Modifier.padding(end = 16.dp)) },
                 navigationIcon = navigationIcon,
                 actions = actions,
                 colors = colors,
@@ -523,9 +529,42 @@ fun MenuRow(
     }
 }
 
+/** The app's search box: a pill in the style's card colour. [onSearch] runs on the keyboard's search key. */
+@Composable
+fun DeenSearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    onSearch: () -> Unit = {},
+    trailingIcon: @Composable () -> Unit = {}
+) {
+    val look = DeenTheme.look
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = modifier.fillMaxWidth(),
+        placeholder = { Text(placeholder) },
+        leadingIcon = { Icon(painterResource(DeenIcons.Search), contentDescription = null) },
+        trailingIcon = trailingIcon,
+        singleLine = true,
+        shape = CircleShape,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = {
+            onSearch()
+            defaultKeyboardAction(ImeAction.Done)
+        }),
+        colors = OutlinedTextFieldDefaults.colors(
+            unfocusedContainerColor = look.card,
+            focusedContainerColor = look.card,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
+        )
+    )
+}
+
 /** The themed gradient with the star pattern, in the style's hero shape. */
 @Composable
-fun GradientHero(modifier: Modifier = Modifier, shape: Shape = DeenTheme.look.heroShape, content: @Composable BoxScope.() -> Unit) {
+fun GradientHero(modifier: Modifier = Modifier, shape: Shape = DeenTheme.look.cardShape, content: @Composable BoxScope.() -> Unit) {
     val gradient = DeenTheme.gradient
     Box(
         modifier
@@ -540,6 +579,19 @@ fun GradientHero(modifier: Modifier = Modifier, shape: Shape = DeenTheme.look.he
 
 private val IconTileShape = SquircleShape(10.dp)
 private val LiquidCardShape = RoundedCornerShape(28.dp)
+
+/** One line that shrinks to fit a narrow phone instead of being cut off. */
+@Composable
+fun FitText(text: String, style: TextStyle, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = style,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = TextAutoSize.StepBased(minFontSize = style.fontSize * 0.7f, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+        modifier = modifier
+    )
+}
 
 /** A thin rounded progress bar in the primary colour. */
 @Composable

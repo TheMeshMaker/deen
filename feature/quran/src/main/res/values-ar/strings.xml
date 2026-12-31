@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="feature_quran_title">القرآن الكريم</string>
-    <string name="feature_quran_search">ابحث عن سورة</string>
+    <string name="feature_quran_search">سورة أو كلمات من آية</string>
     <string name="feature_quran_tab_surahs">السور</string>
     <string name="feature_quran_tab_juz">الأجزاء</string>
     <string name="feature_quran_tab_bookmarks">العلامات</string>
@@ -13,7 +13,7 @@
     <string name="feature_quran_meccan">مكية</string>
     <string name="feature_quran_medinan">مدنية</string>
     <string name="feature_quran_surah_name">سورة %1$s</string>
-    <string name="feature_quran_bookmarks_empty">اضغط على آية أثناء القراءة لتضع عليها علامة.</string>
+    <string name="feature_quran_bookmarks_empty">اضغط مطوّلًا على آية أثناء القراءة لتضع عليها علامة.</string>
     <string name="feature_quran_bookmark">علامة</string>
     <string name="feature_quran_unbookmark">إزالة</string>
     <string name="feature_quran_bookmarked">عليها علامة</string>
@@ -43,7 +43,7 @@
     <string name="feature_quran_tafsir_offline">يُنزَّل هذا التفسير أول مرة تفتح فيها السورة. اتصل بالإنترنت وحاول مرة أخرى، أو اختر تفسير الجلالين فهو يعمل دون إنترنت.</string>
     <string name="feature_quran_retry">حاول مرة أخرى</string>
     <string name="feature_quran_meaning">المعنى</string>
-    <string name="feature_quran_meaning_credit">ترجمة المعنى: محمد مارمادوك بكثال (1930)</string>
+    <string name="feature_quran_meaning_credit">ترجمة المعنى: محمد مارمادوك بكثال (١٩٣٠)</string>
     <plurals name="feature_quran_verses">
         <item quantity="zero">%1$s آية</item>
         <item quantity="one">آية واحدة</item>
@@ -91,4 +91,11 @@
     <string name="feature_quran_khatmah_from_start">من الفاتحة</string>
     <string name="feature_quran_khatmah_from_here">من موضعي</string>
     <string name="feature_quran_khatmah_start">ابدأ</string>
+    <string name="feature_quran_page_view">عرض الصفحات</string>
+    <string name="feature_quran_verse_view">آية آية</string>
+    <string name="feature_quran_page">صفحة %1$s</string>
+    <string name="feature_quran_go_to_page">الانتقال إلى صفحة</string>
+    <string name="feature_quran_go">انتقال</string>
+    <string name="feature_quran_found_verses">الآيات</string>
+    <string name="feature_quran_found_nothing">لا نتائج. جرّب كلمات أقل أو كتابةً أخرى.</string>
 </resources>

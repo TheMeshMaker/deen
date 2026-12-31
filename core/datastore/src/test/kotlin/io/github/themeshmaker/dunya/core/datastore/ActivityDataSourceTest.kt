@@ -65,6 +65,20 @@ class ActivityDataSourceTest {
     }
 
     @Test
+    fun otherReadingLeavesTheKhatmahWhereItIs() = runTest {
+        // A plan saved by an older version has no place of its own yet: it starts from the last verse read.
+        val source = ActivityDataSource(
+            InMemoryDataStore(ActivityPreferences(lastRead = PositionPreferences(2, 142), khatmah = KhatmahPreferences("2026-10-01", 30)))
+        )
+        source.setLastRead(QuranPosition(18, 1))
+        assertEquals(QuranPosition(2, 142), source.activity.first().khatmah?.reached)
+        assertEquals(QuranPosition(18, 1), source.activity.first().lastRead)
+
+        source.setLastRead(QuranPosition(2, 150), khatmah = true)
+        assertEquals(QuranPosition(2, 150), source.activity.first().khatmah?.reached)
+    }
+
+    @Test
     fun dailyChallengesAreKeptByDayAndSurviveTheFileFormat() = runTest {
         val store = InMemoryDataStore()
         val source = ActivityDataSource(store)

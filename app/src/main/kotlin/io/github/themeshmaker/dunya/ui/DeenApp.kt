@@ -49,6 +49,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -63,6 +64,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,6 +80,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorProducer
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
@@ -88,6 +92,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -99,6 +104,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
@@ -460,14 +466,18 @@ internal fun LiquidTabBar(
         }
         position.animateTo(selected.toFloat(), LensSpring)
     }
-    val lift by animateFloatAsState(if (dragging) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = 420f), label = "lensLift")
-    val collapse by animateFloatAsState(
+    // These change on every frame while the bar moves, so they are only read while laying out and
+    // drawing: the bar is never rebuilt mid-animation.
+    val lift = animateFloatAsState(if (dragging) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = 420f), label = "lensLift")
+    val collapse = animateFloatAsState(
         if (minimized) 1f else 0f,
         if (look.motion) spring(dampingRatio = 0.82f, stiffness = 360f) else snap(),
         label = "barCollapse"
     )
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // Light glass is milky underneath the colour, so the tab's dark name stays readable over a dark page.
     val lensTint = MaterialTheme.colorScheme.primary.copy(alpha = if (look.dark) 0.30f else 0.16f)
+        .compositeOver(Color.White.copy(alpha = if (look.dark) 0f else 0.55f))
     BoxWithConstraints(
         Modifier
             .navigationBarsPadding()
@@ -482,11 +492,17 @@ internal fun LiquidTabBar(
         val rowPadding = overhang + LensInset
         val tabWidth = (fullWidth - rowPadding * 2) / tabs.size
         val tabWidthPx = with(LocalDensity.current) { tabWidth.toPx() }
-        val barWidth = lerp(fullWidth, LiquidBarCompact, collapse)
+        // How far the lens is raised out of the bar: held by a finger, or popping as it leaves a tab.
+        val raise = { maxOf(lift.value, pop.value * 0.55f) }
+        val shrinking by remember { derivedStateOf { collapse.value > 0f } }
         val barInteraction = remember { MutableInteractionSource() }
         Box(
             Modifier
-                .width(barWidth)
+                .layout { measurable, constraints ->
+                    val width = lerp(fullWidth, LiquidBarCompact, collapse.value).roundToPx()
+                    val bar = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+                    layout(width, bar.height) { bar.place(0, 0) }
+                }
                 .fillMaxHeight()
                 .liquidGlass(
                     RoundedCornerShape(percent = 50),
@@ -496,18 +512,17 @@ internal fun LiquidTabBar(
         ) {
             // The lens: stretched along its path by speed (and squashed across it), swelling out of
             // the bar while lifted.
-            val speed = (abs(position.velocity) / 9f).coerceAtMost(1f)
-            val raise = maxOf(lift, pop.value * 0.55f)
             Box(
                 Modifier
-                    .offset(x = LensInset + tabWidth * position.value)
+                    .offset { IntOffset((LensInset + tabWidth * position.value).roundToPx(), 0) }
                     .width(tabWidth + overhang * 2)
                     .fillMaxHeight()
                     .padding(vertical = LensInset)
                     .graphicsLayer {
-                        alpha = 1f - collapse
-                        scaleX = 1f + 0.36f * speed + 0.16f * raise
-                        scaleY = 1f - 0.14f * speed + 0.40f * raise
+                        val speed = (abs(position.velocity) / 9f).coerceAtMost(1f)
+                        alpha = 1f - collapse.value
+                        scaleX = 1f + 0.36f * speed + 0.16f * raise()
+                        scaleY = 1f - 0.14f * speed + 0.40f * raise()
                     }
                     .liquidGlass(RoundedCornerShape(percent = 50), tint = lensTint, clear = true)
             )
@@ -516,7 +531,7 @@ internal fun LiquidTabBar(
                     .requiredWidth(fullWidth)
                     .fillMaxHeight()
                     .align(Alignment.CenterStart)
-                    .graphicsLayer { alpha = (1f - collapse * 2.2f).coerceIn(0f, 1f) }
+                    .graphicsLayer { alpha = (1f - collapse.value * 2.2f).coerceIn(0f, 1f) }
                     .padding(horizontal = rowPadding)
                     .pointerInput(tabs.size, rtl, tabWidthPx, minimized) {
                         if (minimized) return@pointerInput
@@ -553,8 +568,11 @@ internal fun LiquidTabBar(
             ) {
                 tabs.forEachIndexed { index, destination ->
                     val isSelected = index == selected
-                    val highlight = (1f - abs(position.value - index)).coerceIn(0f, 1f)
-                    val tint = lerp(MaterialTheme.colorScheme.onSurface, MaterialTheme.colorScheme.primary, highlight)
+                    val highlight = { (1f - abs(position.value - index)).coerceIn(0f, 1f) }
+                    val plain = MaterialTheme.colorScheme.onSurface
+                    // Today is all colour, where the theme's own colour would vanish: the lens alone marks the tab.
+                    val accent = if (current.isOn(TopLevelDestination.TODAY)) plain else MaterialTheme.colorScheme.primary
+                    val tint = ColorProducer { lerp(plain, accent, highlight()) }
                     Column(
                         Modifier
                             .weight(1f)
@@ -576,20 +594,21 @@ internal fun LiquidTabBar(
                     ) {
                         Icon(
                             painterResource(if (isSelected) destination.selectedIcon else destination.icon),
-                            contentDescription = null,
                             tint = tint,
+                            contentDescription = null,
                             modifier = Modifier
                                 .size(24.dp)
                                 .graphicsLayer {
-                                    val grow = 1f + 0.10f * highlight + 0.08f * raise * highlight
+                                    val grow = 1f + (0.10f + 0.08f * raise()) * highlight()
                                     scaleX = grow
                                     scaleY = grow
                                 }
                         )
-                        Text(
+                        BasicText(
                             stringResource(destination.label),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+                            ),
                             color = tint,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -599,13 +618,13 @@ internal fun LiquidTabBar(
                 }
             }
             // Shrunk: the current tab alone; a tap brings the whole bar back.
-            if (collapse > 0f) {
+            if (shrinking) {
                 val destination = tabs[selected]
                 val label = stringResource(destination.label)
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .graphicsLayer { alpha = ((collapse - 0.45f) / 0.55f).coerceIn(0f, 1f) }
+                        .graphicsLayer { alpha = ((collapse.value - 0.45f) / 0.55f).coerceIn(0f, 1f) }
                         .clickable(
                             interactionSource = barInteraction,
                             indication = null,
@@ -769,9 +788,9 @@ private fun NavGraphBuilder.graph(navController: NavHostController) {
     quranScreens(
         onOpen = { surah, ayah -> navController.navigate(QuranReaderRoute(surah, ayah)) },
         onBack = back,
-        // Next / previous surah replaces the reader instead of stacking readers.
-        onOpenSurahInPlace = { surah ->
-            navController.navigate(QuranReaderRoute(surah, 1)) { popUpTo<QuranReaderRoute> { inclusive = true } }
+        // Next / previous surah, or the other view, replaces the reader instead of stacking readers.
+        onOpenInPlace = { surah, ayah ->
+            navController.navigate(QuranReaderRoute(surah, ayah)) { popUpTo<QuranReaderRoute> { inclusive = true } }
         },
         onOpenTafsir = { surah, ayah -> navController.navigate(QuranTafsirRoute(surah, ayah)) }
     )

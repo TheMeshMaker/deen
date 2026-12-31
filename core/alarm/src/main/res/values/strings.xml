@@ -29,7 +29,7 @@
     </plurals>
     <string name="core_alarm_after_action">Adhkar after prayer</string>
 
-    <string name="core_alarm_voice_default">Deen</string>
+    <string name="core_alarm_voice_default">Masjid al-Haram, Makkah</string>
     <string name="core_alarm_voice_traditional">Traditional</string>
     <string name="core_alarm_voice_aaqib">Aaqib Azeez</string>
     <string name="core_alarm_voice_custom">Your own recording</string>

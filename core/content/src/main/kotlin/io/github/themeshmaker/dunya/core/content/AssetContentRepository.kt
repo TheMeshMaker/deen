@@ -24,6 +24,7 @@ import io.github.themeshmaker.dunya.core.model.QuranPosition
 import io.github.themeshmaker.dunya.core.model.Surah
 import io.github.themeshmaker.dunya.core.model.TafsirEntry
 import io.github.themeshmaker.dunya.core.model.TafsirSource
+import io.github.themeshmaker.dunya.core.model.VerseMatch
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
@@ -39,23 +40,34 @@ import kotlinx.coroutines.withContext
 @Singleton
 internal class AssetContentRepository @Inject constructor(@ApplicationContext context: Context) : ContentRepository {
     private val assets: AssetManager = context.assets
-    private val mutex = Mutex()
 
-    private var quran: Map<Int, List<Ayah>>? = null
-    private var quranMeta: QuranMeta? = null
-    private var adhkar: List<AdhkarCategory>? = null
-    private var nawawi: List<Hadith>? = null
-    private var facts: List<ProphetFact>? = null
-    private var hadithIndex: HadithIndex? = null
+    /** A text read on first use and kept. Each has its own lock, so a big one never holds up the others. */
+    private class Kept<T : Any>(private val load: suspend () -> T) {
+        private val mutex = Mutex()
+
+        @Volatile private var value: T? = null
+
+        suspend fun get(): T = value ?: mutex.withLock { value ?: withContext(Dispatchers.IO) { load() }.also { value = it } }
+    }
+
+    private val quran = Kept { verses("quran/quran-uthmani.txt") { parseQuranText(it) } }
+
+    /** Every verse with its [ArabicText.skeleton], for searching. */
+    private val searchable = Kept { quran.get().toSortedMap().values.flatten().map { it to ArabicText.skeleton(it.text) } }
+    private val quranMeta = Kept { parseQuranMeta(read("quran/quran-meta.json")) }
+    private val adhkar = Kept { parseAdhkar(read("adhkar.json")) }
+    private val nawawi = Kept { parseNawawi(read("hadith/nawawi40.json")) }
+    private val facts = Kept { parseFacts(read("prophet-facts.json")) }
+    private val hadithIndex = Kept { parseHadithIndex(read("hadith/collections.json")) }
+    private val jalalayn = Kept { verses("tafsir/jalalayn.tsv") { parseVerseTsv(it) } }
+    private val pickthall = Kept { verses("quran/pickthall.tsv") { parseVerseTsv(it) } }
 
     private val tafsirStore = TafsirStore(context)
-    private var jalalayn: Map<Int, Map<Int, String>>? = null
-    private var pickthall: Map<Int, Map<Int, String>>? = null
 
     /** The last book opened, so paging back and forth in a reader doesn't re-read it. */
-    private var lastBook: Pair<String, List<HadithEntry>>? = null
+    @Volatile private var lastBook: Pair<String, List<HadithEntry>>? = null
 
-    override suspend fun adhkar(): List<AdhkarCategory> = cached({ adhkar }, { adhkar = it }) { parseAdhkar(read("adhkar.json")) }
+    override suspend fun adhkar(): List<AdhkarCategory> = adhkar.get()
 
     override suspend fun surahs(): List<Surah> = meta().surahs
 
@@ -63,22 +75,38 @@ internal class AssetContentRepository @Inject constructor(@ApplicationContext co
 
     override suspend fun pageStarts(): List<QuranPosition> = meta().pages
 
-    override suspend fun ayahs(surah: Int): List<Ayah> = quranText()[surah].orEmpty()
+    override suspend fun ayahs(surah: Int): List<Ayah> = quran.get()[surah].orEmpty()
 
-    override suspend fun nawawi(): List<Hadith> = cached({ nawawi }, { nawawi = it }) { parseNawawi(read("hadith/nawawi40.json")) }
+    override suspend fun searchQuran(query: String, limit: Int): List<VerseMatch> {
+        val arabic = query.any { it in '\u0600'..'\u06FF' }
+        val needle = if (arabic) ArabicText.skeleton(query) else query.trim().lowercase()
+        if (needle.length < 2) return emptyList()
+        val verses = searchable.get()
+        val meanings = if (arabic) emptyMap() else pickthall.get()
+        return withContext(Dispatchers.Default) {
+            verses.asSequence().mapNotNull { (ayah, skeleton) ->
+                ensureActive()
+                val meaning = meanings[ayah.surah]?.get(ayah.number)
+                val hit = if (arabic) needle in skeleton else meaning != null && needle in meaning.lowercase()
+                if (hit) VerseMatch(QuranPosition(ayah.surah, ayah.number), ayah.text, meaning) else null
+            }.take(limit).toList()
+        }
+    }
 
-    override suspend fun prophetFacts(): List<ProphetFact> = cached({ facts }, { facts = it }) { parseFacts(read("prophet-facts.json")) }
+    override suspend fun nawawi(): List<Hadith> = nawawi.get()
+
+    override suspend fun prophetFacts(): List<ProphetFact> = facts.get()
 
     override suspend fun hadithCollections(): List<HadithCollection> = index().collections
 
     override suspend fun hadithBook(collectionId: String, book: Int): List<HadithEntry> {
         val key = "$collectionId/$book"
-        mutex.withLock { lastBook?.takeIf { it.first == key }?.let { return it.second } }
+        lastBook?.takeIf { it.first == key }?.let { return it.second }
         val index = index()
         val entries = withContext(Dispatchers.IO) {
             lines("hadith/$collectionId/$book.tsv").mapNotNull { parseHadithLine(it, collectionId, book, index) }.toList()
         }
-        mutex.withLock { lastBook = key to entries }
+        lastBook = key to entries
         return entries
     }
 
@@ -108,36 +136,21 @@ internal class AssetContentRepository @Inject constructor(@ApplicationContext co
 
     override suspend fun tafsir(source: TafsirSource, surah: Int): List<TafsirEntry>? {
         val ayahCount = meta().surahs.getOrNull(surah - 1)?.ayahCount ?: return null
-        val texts = if (source.bundled) {
-            cached({
-                jalalayn
-            }, { jalalayn = it }) { assets.open("tafsir/jalalayn.tsv").bufferedReader().useLines { parseVerseTsv(it) } }[surah]
-        } else {
-            tafsirStore.remote(source, surah)
-        } ?: return null
+        val texts = (if (source.bundled) jalalayn.get()[surah] else tafsirStore.remote(source, surah)) ?: return null
         return tafsirEntries(texts, ayahCount)
     }
 
     override suspend fun meaning(surah: Int): List<String> {
         val ayahCount = meta().surahs.getOrNull(surah - 1)?.ayahCount ?: return emptyList()
-        val texts = cached({
-            pickthall
-        }, { pickthall = it }) { assets.open("quran/pickthall.tsv").bufferedReader().useLines { parseVerseTsv(it) } }[surah]
+        val texts = pickthall.get()[surah]
         return (1..ayahCount).map { texts?.get(it).orEmpty() }
     }
 
-    private suspend fun meta(): QuranMeta = cached({ quranMeta }, { quranMeta = it }) { parseQuranMeta(read("quran/quran-meta.json")) }
+    private suspend fun meta(): QuranMeta = quranMeta.get()
 
-    private suspend fun quranText(): Map<Int, List<Ayah>> =
-        cached({ quran }, { quran = it }) { assets.open("quran/quran-uthmani.txt").bufferedReader().useLines { parseQuranText(it) } }
+    private suspend fun index(): HadithIndex = hadithIndex.get()
 
-    private suspend fun index(): HadithIndex = cached({
-        hadithIndex
-    }, { hadithIndex = it }) { parseHadithIndex(read("hadith/collections.json")) }
-
-    private suspend fun <T> cached(get: () -> T?, set: (T) -> Unit, load: () -> T): T = mutex.withLock {
-        get() ?: withContext(Dispatchers.IO) { load() }.also(set)
-    }
+    private fun <T> verses(path: String, parse: (Sequence<String>) -> T): T = assets.open(path).bufferedReader().useLines(parse)
 
     private fun read(path: String): String = assets.open(path).bufferedReader().use { it.readText() }
 

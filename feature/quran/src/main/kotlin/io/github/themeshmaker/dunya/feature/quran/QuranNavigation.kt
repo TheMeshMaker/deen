@@ -23,10 +23,10 @@ data class QuranTafsirRoute(val surah: Int, val ayah: Int = 1)
 fun NavGraphBuilder.quranScreens(
     onOpen: (surah: Int, ayah: Int) -> Unit,
     onBack: () -> Unit,
-    onOpenSurahInPlace: (Int) -> Unit,
+    onOpenInPlace: (surah: Int, ayah: Int) -> Unit,
     onOpenTafsir: (surah: Int, ayah: Int) -> Unit
 ) {
     composable<QuranRoute> { QuranHomeScreenRoute(onOpen = onOpen, onOpenTafsir = { onOpenTafsir(it, 1) }) }
-    composable<QuranReaderRoute> { QuranReaderScreenRoute(onBack = onBack, onOpenSurah = onOpenSurahInPlace, onOpenTafsir = onOpenTafsir) }
+    composable<QuranReaderRoute> { QuranReaderScreenRoute(onBack = onBack, onOpenInPlace = onOpenInPlace, onOpenTafsir = onOpenTafsir) }
     composable<QuranTafsirRoute> { SurahTafsirScreenRoute(onBack = onBack) }
 }

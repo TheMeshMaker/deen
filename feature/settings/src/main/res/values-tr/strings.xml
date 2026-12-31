@@ -6,7 +6,7 @@
     <string name="feature_settings_colours">Renk teması</string>
     <string name="feature_settings_colours_free">Tüm temalar ücretsizdir.</string>
     <string name="feature_settings_style">Stil</string>
-    <string name="feature_settings_style_body">Aynı uygulama dört görünümde. Renkler seçtiğiniz gibi kalır.</string>
+    <string name="feature_settings_style_body">Aynı uygulama, farklı bir görünümle. Renkler seçtiğiniz gibi kalır.</string>
     <string name="feature_settings_style_classic">Klasik</string>
     <string name="feature_settings_style_sleek">Zarif</string>
     <string name="feature_settings_style_glass">Cam</string>
@@ -89,7 +89,7 @@
     <string name="feature_settings_src_english">İngilizce çeviriler</string>
     <string name="feature_settings_src_english_body">Zikirlerin, Nevevî\'nin Kırk Hadisi\'nin ve Peygamber ﷺ hakkındaki bilgilerin İngilizcesi Deen için yazıldı ve ehil bir kişinin incelemesini bekliyor.</string>
     <string name="feature_settings_src_adhan">Ezan kayıtları</string>
-    <string name="feature_settings_src_adhan_body">Wikimedia Commons: “Beautiful adhan” (CC0), Andrewler\'dan “Azan” (CC BY-SA 4.0), Atcovi\'nin yüklediği “The Adhan – Aaqib Azeez” (CC BY-SA 4.0, ses düzeyi ayarlandı).</string>
+    <string name="feature_settings_src_adhan_body">Wikimedia Commons: Seyfula Islam\'dan “Adhan, Great Mosque of Mecca” (CC BY 3.0, kırpıldı ve ses düzeyi ayarlandı), Andrewler\'dan “Azan” (CC BY-SA 4.0), Atcovi\'nin yüklediği “The Adhan – Aaqib Azeez” (CC BY-SA 4.0, ses düzeyi ayarlandı).</string>
     <string name="feature_settings_src_tafsir">Tefsir ve anlam</string>
     <string name="feature_settings_src_tafsir_body">Celâleyn tefsiri telefonunuzdadır. İbn Kesîr, Begavî ve Kurtubî bir sureyi ilk açtığınızda tafsir_api veri setinden (MIT) indirilir. Hepsi klasik metinlerdir. İngilizce anlam: M. Pickthall (1930, kamu malı).</string>
     <string name="feature_settings_src_recitation">Tilavetler</string>

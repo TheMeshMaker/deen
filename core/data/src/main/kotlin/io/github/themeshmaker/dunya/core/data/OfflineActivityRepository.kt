@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.first
 internal class OfflineActivityRepository @Inject constructor(private val source: ActivityDataSource) : ActivityRepository {
     override val activity: Flow<ActivityData> = source.activity
 
-    override suspend fun setLastRead(position: QuranPosition) = source.setLastRead(position)
+    override suspend fun setLastRead(position: QuranPosition, khatmah: Boolean) = source.setLastRead(position, khatmah)
 
     override suspend fun toggleBookmark(position: QuranPosition) = source.toggleBookmark(position)
 

@@ -68,7 +68,7 @@ fun DailyFactCard(fact: ProphetFact, onClick: () -> Unit, modifier: Modifier = M
         )
         Text(fact.text.text(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 6.dp))
         Text(
-            fact.source.text(),
+            localDigits(fact.source.text()),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 6.dp)

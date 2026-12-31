@@ -139,7 +139,7 @@ internal fun TimetableScreenRoute(onBack: () -> Unit, viewModel: TimetableViewMo
                             )
                         }
                     }
-                    if (state.rows.none { it.isToday }) {
+                    if (state.month != null && state.rows.none { it.isToday }) {
                         TextButton(onClick = viewModel::thisMonth, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                             Text(stringResource(R.string.feature_timetable_this_month))
                         }
@@ -147,7 +147,9 @@ internal fun TimetableScreenRoute(onBack: () -> Unit, viewModel: TimetableViewMo
                 }
             }
             stickyHeader(key = "header") {
-                HeaderRow(Modifier.background(look.page))
+                // Glass and Liquid pages are not one colour, so there the header is a surface of its own.
+                val surface = if (look.pageBrush != null || look.liquid) look.sheetColor else look.page
+                HeaderRow(Modifier.background(surface, RoundedCornerShape(10.dp)))
             }
             items(state.rows, key = { it.date.toEpochDay() }) { row ->
                 val colors = MaterialTheme.colorScheme

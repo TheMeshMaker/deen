@@ -25,17 +25,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -57,6 +52,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.themeshmaker.dunya.core.designsystem.component.DeenCard
 import io.github.themeshmaker.dunya.core.designsystem.component.DeenScaffold
+import io.github.themeshmaker.dunya.core.designsystem.component.DeenSearchField
 import io.github.themeshmaker.dunya.core.designsystem.component.DeenTabScaffold
 import io.github.themeshmaker.dunya.core.designsystem.component.GradientHero
 import io.github.themeshmaker.dunya.core.designsystem.component.SectionLabel
@@ -203,7 +199,7 @@ internal fun NawawiScreenRoute(onBack: () -> Unit, viewModel: NawawiViewModel = 
                         Text(hadith.english, style = MaterialTheme.typography.bodyLarge)
                     }
                     Text(
-                        hadith.source.text(),
+                        localDigits(hadith.source.text()),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 12.dp)
@@ -283,7 +279,7 @@ internal fun FactsScreenRoute(onBack: () -> Unit, viewModel: FactsViewModel = hi
                             }
                             Text(fact.text.text(), style = MaterialTheme.typography.bodyLarge)
                             Text(
-                                fact.source.text(),
+                                localDigits(fact.source.text()),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(top = 4.dp)
@@ -321,26 +317,16 @@ internal fun HadithCollectionScreenRoute(
             verticalArrangement = Arrangement.spacedBy(if (look.sleek) 10.dp else 8.dp)
         ) {
             item(key = "search") {
-                OutlinedTextField(
-                    value = state.query,
-                    onValueChange = viewModel::setQuery,
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text(stringResource(R.string.feature_hadith_search)) },
-                    leadingIcon = { Icon(painterResource(DeenIcons.Search), contentDescription = null) },
+                DeenSearchField(
+                    query = state.query,
+                    onQueryChange = viewModel::setQuery,
+                    placeholder = stringResource(R.string.feature_hadith_search),
+                    onSearch = viewModel::search,
                     trailingIcon = {
                         IconButton(onClick = viewModel::search) {
                             Icon(painterResource(DeenIcons.ChevronEnd), contentDescription = stringResource(UiR.string.core_ui_search))
                         }
-                    },
-                    singleLine = true,
-                    shape = CircleShape,
-                    keyboardOptions = KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { viewModel.search() }),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        unfocusedContainerColor = look.card,
-                        focusedContainerColor = look.card,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
-                    )
+                    }
                 )
             }
             item(key = "about") {

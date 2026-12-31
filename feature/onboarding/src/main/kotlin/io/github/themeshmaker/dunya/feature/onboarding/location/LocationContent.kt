@@ -18,28 +18,29 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.themeshmaker.dunya.core.designsystem.component.DeenSearchField
 import io.github.themeshmaker.dunya.core.designsystem.icon.DeenIcons
+import io.github.themeshmaker.dunya.core.designsystem.theme.DeenTheme
 import io.github.themeshmaker.dunya.core.model.City
 import io.github.themeshmaker.dunya.core.ui.displayName
 import io.github.themeshmaker.dunya.core.ui.displayRegion
@@ -76,16 +77,11 @@ internal fun LocationContent(
             )
         }
         item {
-            OutlinedTextField(
-                value = state.query,
-                onValueChange = viewModel::onQueryChange,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                leadingIcon = { Icon(painterResource(DeenIcons.Search), contentDescription = null) },
-                placeholder = { Text(stringResource(R.string.feature_onboarding_location_search_hint)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
+            DeenSearchField(
+                query = state.query,
+                onQueryChange = viewModel::onQueryChange,
+                placeholder = stringResource(R.string.feature_onboarding_location_search_hint),
+                modifier = Modifier.padding(horizontal = DeenTheme.look.gutter, vertical = 8.dp)
             )
         }
         if (state.query.isNotBlank() && state.results.isEmpty()) {
@@ -94,7 +90,7 @@ internal fun LocationContent(
                     text = stringResource(R.string.feature_onboarding_location_no_results),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                    modifier = Modifier.padding(horizontal = DeenTheme.look.gutter, vertical = 8.dp)
                 )
             }
         }
@@ -104,7 +100,7 @@ internal fun LocationContent(
 
 @Composable
 private fun DetectRow(detection: Detection, onUseMyLocation: () -> Unit) {
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.padding(horizontal = DeenTheme.look.gutter, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(
             onClick = onUseMyLocation,
             enabled = detection != Detection.DETECTING,
@@ -145,6 +141,7 @@ private fun CityRow(city: City, onClick: () -> Unit) {
         headlineContent = { Text(city.displayName()) },
         supportingContent = { Text(city.displayRegion()) },
         leadingContent = { Icon(painterResource(DeenIcons.Location), contentDescription = null) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.clickable(onClick = onClick)
     )
 }

@@ -78,7 +78,7 @@ internal fun MoreScreenRoute(actions: MoreActions, viewModel: MoreViewModel = hi
                 )
                 MenuRow(
                     stringResource(R.string.feature_more_timetable),
-                    icon = DeenIcons.Calendar,
+                    icon = DeenIcons.Schedule,
                     subtitle = stringResource(R.string.feature_more_timetable_body),
                     onClick = actions.onOpenTimetable
                 )
@@ -96,7 +96,7 @@ internal fun MoreScreenRoute(actions: MoreActions, viewModel: MoreViewModel = hi
                 )
                 MenuRow(
                     stringResource(R.string.feature_more_calendar),
-                    icon = DeenIcons.History,
+                    icon = DeenIcons.Calendar,
                     subtitle = stringResource(R.string.feature_more_calendar_body),
                     onClick = actions.onOpenCalendar
                 )

@@ -73,6 +73,7 @@ import io.github.themeshmaker.dunya.core.designsystem.theme.DeenTextStyles
 import io.github.themeshmaker.dunya.core.designsystem.theme.DeenTheme
 import io.github.themeshmaker.dunya.core.model.TasbihDhikr
 import io.github.themeshmaker.dunya.core.ui.R as UiR
+import io.github.themeshmaker.dunya.core.ui.isArabicUi
 import io.github.themeshmaker.dunya.core.ui.localDigits
 import io.github.themeshmaker.dunya.core.ui.rememberHaptics
 import kotlin.math.cos
@@ -131,7 +132,9 @@ internal fun TasbihScreenRoute(onBack: () -> Unit, viewModel: TasbihViewModel = 
                 }
             }
             Text(dhikr.arabic, style = DeenTextStyles.arabicBody.copy(fontSize = 30.sp, lineHeight = 52.sp), textAlign = TextAlign.Center)
-            Text(dhikr.english, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (!isArabicUi) {
+                Text(dhikr.english, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
 
             CounterRing(
                 count = tasbih.count,
@@ -301,7 +304,7 @@ private fun CounterRing(count: Int, target: Int, onTap: () -> Boolean, label: St
                 color = gradient.pattern,
                 modifier = Modifier.matchParentSize(),
                 cell = 36.dp,
-                offsetX = rememberPatternDrift(36.dp, 30_000)
+                offsetX = rememberPatternDrift(36.dp)
             )
         }
         Canvas(Modifier.fillMaxSize()) {

@@ -66,6 +66,9 @@ data class Surah(
 /** One verse, verbatim from the Tanzil text. [bismillah] is set for verse 1 of surahs that open with it. */
 data class Ayah(val surah: Int, val number: Int, val text: String, val bismillah: String? = null)
 
+/** A verse found by searching: its text, and the English meaning when that is what matched. */
+data class VerseMatch(val position: QuranPosition, val text: String, val meaning: String? = null)
+
 data class JuzStart(val juz: Int, val surah: Int, val ayah: Int)
 
 /** A short, sourced fact about the Prophet ﷺ, shown one a day. */

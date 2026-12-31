@@ -63,9 +63,9 @@ data class ActivityData(
 
 /**
  * Reading the whole Quran in [days] days, starting on [startedOn] at Madani page [startPage]
- * (1–604). Progress is read from where the reader last stopped.
+ * (1–604). [reached] is the khatmah's own place: reading something else (Al-Kahf on Friday) doesn't move it.
  */
-data class KhatmahPlan(val startedOn: LocalDate, val days: Int, val startPage: Int = 1) {
+data class KhatmahPlan(val startedOn: LocalDate, val days: Int, val startPage: Int = 1, val reached: QuranPosition? = null) {
     companion object {
         const val PAGES = 604
         val DAY_CHOICES: List<Int> = listOf(7, 10, 15, 20, 30, 60)

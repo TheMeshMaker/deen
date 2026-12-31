@@ -194,7 +194,7 @@ private fun WelcomeStep(onStart: () -> Unit) {
             .fillMaxSize()
             .background(gradient.brush)
     ) {
-        GeometricPattern(color = gradient.pattern, modifier = Modifier.fillMaxSize(), cell = PATTERN_CELL, offsetX = drift)
+        GeometricPattern(color = gradient.pattern, modifier = Modifier.fillMaxSize(), cell = PATTERN_CELL, offsetX = { drift })
         BoxWithConstraints(
             Modifier
                 .fillMaxSize()
@@ -431,7 +431,7 @@ private fun StepHeader(number: Int, title: String, body: String, onBack: () -> U
 private const val STEPS = 2
 
 @Composable
-internal fun BackButton(onClick: () -> Unit) {
+private fun BackButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
         Icon(painterResource(DeenIcons.Back), contentDescription = stringResource(R.string.feature_onboarding_back))
     }

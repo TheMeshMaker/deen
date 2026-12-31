@@ -30,7 +30,7 @@
         <item quantity="other">L’adhan a retenti il y a %1$d minutes. La prière à son heure fait partie des œuvres qu’Allah aime le plus.</item>
     </plurals>
     <string name="core_alarm_after_action">Adhkar après la prière</string>
-    <string name="core_alarm_voice_default">Deen</string>
+    <string name="core_alarm_voice_default">Grande Mosquée de La Mecque</string>
     <string name="core_alarm_voice_traditional">Traditionnel</string>
     <string name="core_alarm_voice_aaqib">Aaqib Azeez</string>
     <string name="core_alarm_voice_custom">Votre propre enregistrement</string>

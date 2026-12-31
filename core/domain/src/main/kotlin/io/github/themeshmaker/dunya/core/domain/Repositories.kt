@@ -33,6 +33,7 @@ import io.github.themeshmaker.dunya.core.model.ThemeMode
 import io.github.themeshmaker.dunya.core.model.ThemeStyle
 import io.github.themeshmaker.dunya.core.model.UiStyle
 import io.github.themeshmaker.dunya.core.model.UserData
+import io.github.themeshmaker.dunya.core.model.VerseMatch
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 
@@ -72,7 +73,8 @@ interface UserDataRepository {
 interface ActivityRepository {
     val activity: Flow<ActivityData>
 
-    suspend fun setLastRead(position: QuranPosition)
+    /** [khatmah]: this reading is part of the khatmah plan, so its place moves too. */
+    suspend fun setLastRead(position: QuranPosition, khatmah: Boolean = false)
 
     suspend fun toggleBookmark(position: QuranPosition)
 
@@ -105,6 +107,9 @@ interface ContentRepository {
 
     /** Where each of the 604 Madani pages starts. */
     suspend fun pageStarts(): List<QuranPosition>
+
+    /** Verses containing [query]: in the Arabic (everyday spelling works too), or in the English meaning. */
+    suspend fun searchQuran(query: String, limit: Int): List<VerseMatch>
 
     /** An-Nawawi's Forty, with English. */
     suspend fun nawawi(): List<Hadith>

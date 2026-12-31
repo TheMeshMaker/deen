@@ -87,7 +87,7 @@ class TodayScreenshotTest {
             date.minusDays(3) to setOf(Prayer.FAJR, Prayer.MAGHRIB, Prayer.ISHA),
             date.minusDays(5) to Prayer.prayers.toSet()
         ),
-        khatmah = KhatmahPlan(date.minusDays(4), 30),
+        khatmah = KhatmahPlan(date.minusDays(4), 30, reached = QuranPosition(2, 255)),
         pages = QuranPages((0 until 604).map { QuranPosition(1 + it * 113 / 604, 1 + it % 7) }.distinct())
     )
 
@@ -101,12 +101,12 @@ class TodayScreenshotTest {
                 when (uiStyle) {
                     UiStyle.LIQUID -> ProvideLiquidGlass(dark) {
                         LiquidBackdrop(vivid = true, modifier = Modifier.fillMaxSize())
-                        Box(Modifier.fillMaxSize().liquidSource(1f)) { LiquidToday(state(), extras, actions, rows) }
+                        Box(Modifier.fillMaxSize().liquidSource(1f)) { LiquidToday(state(), { state().now }, extras, actions, rows) }
                     }
 
-                    UiStyle.CLASSIC, UiStyle.HERITAGE -> ClassicToday(state(), extras, actions, rows)
+                    UiStyle.CLASSIC, UiStyle.HERITAGE -> ClassicToday(state(), { state().now }, extras, actions, rows)
 
-                    else -> SleekToday(state(), extras, actions, rows)
+                    else -> SleekToday(state(), { state().now }, extras, actions, rows)
                 }
             }
         }
@@ -128,23 +128,23 @@ class TodayScreenshotTest {
     @Test fun liquidRose() = shoot("liquid-rose", UiStyle.LIQUID, dark = false, theme = ThemeStyle.ROSE)
 
     @Test
-    @Config(qualifiers = "ar-w412dp-h915dp-xxhdpi")
+    @Config(qualifiers = "ar-ldrtl-w412dp-h915dp-xxhdpi")
     fun liquidLightArabic() = shoot("liquid-light-ar", UiStyle.LIQUID, dark = false)
 
     @Test
-    @Config(qualifiers = "ar-w412dp-h915dp-xxhdpi")
+    @Config(qualifiers = "ar-ldrtl-w412dp-h915dp-xxhdpi")
     fun liquidKiswahArabic() = shoot("liquid-kiswah-ar", UiStyle.LIQUID, dark = true, theme = ThemeStyle.KISWAH)
 
     @Test
-    @Config(qualifiers = "ar-w412dp-h915dp-xxhdpi")
+    @Config(qualifiers = "ar-ldrtl-w412dp-h915dp-xxhdpi")
     fun liquidMidnightArabic() = shoot("liquid-midnight-ar", UiStyle.LIQUID, dark = true, theme = ThemeStyle.MIDNIGHT)
 
     @Test
-    @Config(qualifiers = "ar-w412dp-h915dp-xxhdpi")
+    @Config(qualifiers = "ar-ldrtl-w412dp-h915dp-xxhdpi")
     fun liquidDesertArabic() = shoot("liquid-desert-ar", UiStyle.LIQUID, dark = false, theme = ThemeStyle.DESERT)
 
     @Test
-    @Config(qualifiers = "ar-w412dp-h915dp-xxhdpi")
+    @Config(qualifiers = "ar-ldrtl-w412dp-h915dp-xxhdpi")
     fun liquidRoseArabic() = shoot("liquid-rose-ar", UiStyle.LIQUID, dark = false, theme = ThemeStyle.ROSE)
 
     @Test fun liquidKiswah() = shoot("liquid-kiswah", UiStyle.LIQUID, dark = true, theme = ThemeStyle.KISWAH)
@@ -154,7 +154,7 @@ class TodayScreenshotTest {
     @Test fun liquidDesert() = shoot("liquid-desert", UiStyle.LIQUID, dark = false, theme = ThemeStyle.DESERT)
 
     @Test
-    @Config(qualifiers = "ar-w412dp-h915dp-xxhdpi")
+    @Config(qualifiers = "ar-ldrtl-w412dp-h915dp-xxhdpi")
     fun liquidAndalusArabic() = shoot("liquid-andalus-ar", UiStyle.LIQUID, dark = false, theme = ThemeStyle.ANDALUS)
 
     @Test fun sleekLight() = shoot("sleek-light", UiStyle.SLEEK, dark = false)
@@ -162,7 +162,7 @@ class TodayScreenshotTest {
     @Test fun classicLight() = shoot("classic-light", UiStyle.CLASSIC, dark = false)
 
     @Test
-    @Config(qualifiers = "ar-w412dp-h915dp-xxhdpi")
+    @Config(qualifiers = "ar-ldrtl-w412dp-h915dp-xxhdpi")
     fun trackerLiquidArabic() = trackerLiquid("tracker-liquid-ar")
 
     @Test

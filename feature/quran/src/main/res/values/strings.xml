@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="feature_quran_title">Quran</string>
-    <string name="feature_quran_search">Search surahs</string>
+    <string name="feature_quran_search">Surah, or words of a verse</string>
     <string name="feature_quran_tab_surahs">Surahs</string>
     <string name="feature_quran_tab_juz">Juz</string>
     <string name="feature_quran_tab_bookmarks">Bookmarks</string>
@@ -13,7 +13,7 @@
     <string name="feature_quran_meccan">Meccan</string>
     <string name="feature_quran_medinan">Medinan</string>
     <string name="feature_quran_surah_name">%1$s</string>
-    <string name="feature_quran_bookmarks_empty">Tap a verse while reading to bookmark it.</string>
+    <string name="feature_quran_bookmarks_empty">Press and hold a verse while reading to bookmark it.</string>
     <string name="feature_quran_bookmark">Bookmark</string>
     <string name="feature_quran_unbookmark">Remove</string>
     <string name="feature_quran_bookmarked">Bookmarked</string>
@@ -75,4 +75,11 @@
     <string name="feature_quran_khatmah_from_start">From Al-Fatiha</string>
     <string name="feature_quran_khatmah_from_here">From where I am</string>
     <string name="feature_quran_khatmah_start">Start</string>
+    <string name="feature_quran_page_view">Page view</string>
+    <string name="feature_quran_verse_view">Verse by verse</string>
+    <string name="feature_quran_page">Page %1$s</string>
+    <string name="feature_quran_go_to_page">Go to page</string>
+    <string name="feature_quran_go">Go</string>
+    <string name="feature_quran_found_verses">Verses</string>
+    <string name="feature_quran_found_nothing">Nothing found. Try fewer words, or a different spelling.</string>
 </resources>

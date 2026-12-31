@@ -6,7 +6,7 @@
     <string name="feature_settings_colours">رنگوں کا تھیم</string>
     <string name="feature_settings_colours_free">تمام تھیم مفت ہیں۔</string>
     <string name="feature_settings_style">انداز</string>
-    <string name="feature_settings_style_body">ایک ہی ایپ چار انداز میں۔ رنگ وہی رہتے ہیں جو آپ نے چنے۔</string>
+    <string name="feature_settings_style_body">وہی ایپ، مختلف انداز میں۔ رنگ وہی رہتے ہیں جو آپ نے چنے۔</string>
     <string name="feature_settings_style_classic">کلاسیکی</string>
     <string name="feature_settings_style_sleek">نفیس</string>
     <string name="feature_settings_style_glass">شیشہ</string>
@@ -89,7 +89,7 @@
     <string name="feature_settings_src_english">انگریزی تراجم</string>
     <string name="feature_settings_src_english_body">اذکار، اربعینِ نووی اور نبی ﷺ کے بارے میں باتوں کا انگریزی ترجمہ دین کے لیے لکھا گیا اور کسی مستند عالم کی نظرِ ثانی کا منتظر ہے۔</string>
     <string name="feature_settings_src_adhan">اذان کی ریکارڈنگز</string>
-    <string name="feature_settings_src_adhan_body">Wikimedia Commons: “Beautiful adhan” (CC0)، Andrewler کی “Azan” (CC BY-SA 4.0)، Atcovi کی اپ لوڈ کردہ “The Adhan – Aaqib Azeez” (CC BY-SA 4.0، آواز برابر کی گئی)۔</string>
+    <string name="feature_settings_src_adhan_body">Wikimedia Commons: Seyfula Islam کی “Adhan, Great Mosque of Mecca” (CC BY 3.0، تراشی اور آواز برابر کی گئی)، Andrewler کی “Azan” (CC BY-SA 4.0)، Atcovi کی اپ لوڈ کردہ “The Adhan – Aaqib Azeez” (CC BY-SA 4.0، آواز برابر کی گئی)۔</string>
     <string name="feature_settings_src_tafsir">تفسیر اور مفہوم</string>
     <string name="feature_settings_src_tafsir_body">تفسیرِ جلالین آپ کے فون میں ہے۔ ابنِ کثیر، بغوی اور قرطبی کسی سورت کو پہلی بار کھولنے پر tafsir_api (MIT) سے ڈاؤن لوڈ ہوتی ہیں۔ سب قدیم متون ہیں۔ انگریزی مفہوم: ایم۔ پکتھال (1930، عوامی ملکیت)۔</string>
     <string name="feature_settings_src_recitation">تلاوتیں</string>
