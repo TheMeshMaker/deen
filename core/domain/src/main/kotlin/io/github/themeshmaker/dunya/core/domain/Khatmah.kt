@@ -49,8 +49,8 @@ data class KhatmahProgress(
     val todayTo: Int,
     /** Pages to read today to stay on schedule (0 once today's portion is done). */
     val pagesLeftToday: Int,
-    /** Positive: pages ahead of schedule; negative: behind. */
-    val ahead: Int,
+    /** Pages of earlier days not read yet (today's own portion isn't late until tomorrow). */
+    val behind: Int,
     val complete: Boolean
 ) {
     val fraction: Float get() = if (totalPages == 0) 0f else pagesRead.toFloat() / totalPages
@@ -79,7 +79,7 @@ data class KhatmahProgress(
                 todayFrom = (plan.startPage + read).coerceAtMost(pages.count),
                 todayTo = (plan.startPage + dueToday - 1).coerceAtMost(pages.count),
                 pagesLeftToday = (dueToday - read).coerceAtLeast(0),
-                ahead = read - dueToday,
+                behind = (dueBy(day - 1) - read).coerceAtLeast(0),
                 complete = complete
             )
         }
