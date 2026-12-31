@@ -9,12 +9,7 @@ import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -156,27 +151,31 @@ private fun RollingRow(text: String, tabular: TextStyle, modifier: Modifier, col
     }
 }
 
-/** A slow sideways drift for the background star pattern (one cell, then seamlessly again). */
+/**
+ * A slow sideways glide of the background star pattern when a screen opens, easing to rest: an
+ * endless one would keep the whole display redrawing (and the battery draining) while a screen is
+ * just being looked at. Read it while drawing.
+ */
 @Composable
-fun rememberPatternDrift(cell: Dp, periodMs: Int = 26_000): Float {
-    if (!DeenTheme.look.motion) return 0f
+fun rememberPatternDrift(cell: Dp): () -> Float {
+    val motion = DeenTheme.look.motion
     val px = with(LocalDensity.current) { cell.toPx() }
-    val drift by rememberInfiniteTransition(label = "pattern").animateFloat(
-        initialValue = 0f,
-        targetValue = px,
-        animationSpec = infiniteRepeatable(tween(periodMs, easing = LinearEasing), RepeatMode.Restart),
-        label = "drift"
-    )
-    return drift
+    val drift = remember { Animatable(0f) }
+    LaunchedEffect(motion, px) {
+        if (motion) drift.animateTo(px, tween(DRIFT_MS, easing = DeenMotion.EaseOutSoft))
+    }
+    return { drift.value }
 }
 
-/** 0 → 1 once when first shown (e.g. a progress ring drawing itself in). */
+private const val DRIFT_MS = 9_000
+
+/** 0 → 1 once when first shown (e.g. a progress ring drawing itself in). Read it while drawing. */
 @Composable
-fun rememberDrawIn(durationMs: Int = 1_100): Float {
+fun rememberDrawIn(durationMs: Int = 1_100): () -> Float {
     val motion = DeenTheme.look.motion
     val progress = remember { Animatable(if (motion) 0f else 1f) }
     LaunchedEffect(motion) {
         if (motion) progress.animateTo(1f, tween(durationMs, easing = DeenMotion.EaseOutSoft)) else progress.snapTo(1f)
     }
-    return progress.value
+    return { progress.value }
 }

@@ -27,7 +27,7 @@
         <item quantity="other">Ezan %1$d dakika önce okundu. Vaktinde kılınan namaz, Allah\'ın en sevdiği amellerdendir.</item>
     </plurals>
     <string name="core_alarm_after_action">Namaz sonrası zikirler</string>
-    <string name="core_alarm_voice_default">Deen</string>
+    <string name="core_alarm_voice_default">Mescid-i Haram, Mekke</string>
     <string name="core_alarm_voice_traditional">Geleneksel</string>
     <string name="core_alarm_voice_aaqib">Aaqib Azeez</string>
     <string name="core_alarm_voice_custom">Kendi kaydınız</string>

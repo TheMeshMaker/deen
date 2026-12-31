@@ -189,7 +189,6 @@ internal fun QiblaScreenRoute(onBack: () -> Unit, viewModel: QiblaViewModel = hi
 @Composable
 private fun Compass(heading: Float, qibla: Float, aligned: Boolean, glow: Float, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    val gradient = DeenTheme.gradient
     val rim by animateColorAsState(if (aligned) colors.primary else colors.outlineVariant, tween(300), label = "rim")
     Canvas(modifier) {
         val radius = size.minDimension / 2f - 10.dp.toPx()
@@ -215,7 +214,7 @@ private fun Compass(heading: Float, qibla: Float, aligned: Boolean, glow: Float,
             rotate(qibla, center) {
                 val side = radius * 0.22f
                 val top = center.y - radius * 0.72f
-                drawLine(gradient.start, center, Offset(center.x, top + side), strokeWidth = 4.dp.toPx())
+                drawLine(colors.primary, center, Offset(center.x, top + side), strokeWidth = 4.dp.toPx())
                 drawRoundRect(Color(0xFF151515), Offset(center.x - side / 2, top), Size(side, side), CornerRadius(4.dp.toPx()))
                 drawRect(Color(0xFFD4AF37), Offset(center.x - side / 2, top + side * 0.22f), Size(side, side * 0.14f))
             }

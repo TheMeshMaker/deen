@@ -10,8 +10,10 @@ import io.github.themeshmaker.dunya.core.model.Challenge
 import io.github.themeshmaker.dunya.core.model.ChallengeKind
 import io.github.themeshmaker.dunya.core.model.Dhikr
 import io.github.themeshmaker.dunya.core.model.LocalizedText
+import io.github.themeshmaker.dunya.core.model.PassageName
 import io.github.themeshmaker.dunya.core.model.QuranRange
 import io.github.themeshmaker.dunya.core.model.QuranReading
+import io.github.themeshmaker.dunya.core.model.TasbihDhikr
 import java.time.DayOfWeek
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
@@ -68,6 +70,19 @@ class DailyChallengesTest {
         // Not the 100-times dhikr, not a Quran passage, not the adhan's (said only with the adhan).
         assertEquals(setOf(AdhkarCategory.MORNING to 1, AdhkarCategory.MORNING to 4, AdhkarCategory.SLEEP to 7), picked)
         assertNull(DailyChallengePicker.duaFor(today, emptyList()))
+    }
+
+    /** The same days are checked in the iPhone app's tests, so everyone has the same three challenges. */
+    @Test
+    fun theDrawMatchesTheIphoneApp() {
+        fun kinds(day: String) = DailyChallengePicker.kindsFor(LocalDate.parse(day)).joinToString(" ")
+        assertEquals("QURAN ADHKAR SUNNAH", kinds("2026-12-31"))
+        assertEquals("TASBIH DUA HADITH", kinds("2027-01-02"))
+        assertEquals("ADHKAR QURAN TASBIH", kinds("2027-01-07"))
+        val tasbih = DailyChallengePicker.tasbihFor(LocalDate.parse("2027-01-07"))
+        assertEquals(TasbihDhikr.HAWQALA to 33, tasbih?.dhikr to tasbih?.count)
+        assertEquals(QuranReading.Passage(112, name = PassageName.THREE_QULS), DailyChallengePicker.quranFor(LocalDate.parse("2027-01-04")))
+        assertEquals("sleep", DailyChallengePicker.adhkarFor(LocalDate.parse("2026-12-31"))?.categoryId)
     }
 
     @Test

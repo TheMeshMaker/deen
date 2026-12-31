@@ -75,13 +75,13 @@ class KhatmahTest {
     @Test
     fun todaysPortionGrowsWithTheDays() {
         val plan = KhatmahPlan(start, days = 5)
-        val first = KhatmahProgress.of(plan, null, pages, start)
+        val first = KhatmahProgress.of(plan, pages, start)
         assertEquals(1, first.day)
         assertEquals(1, first.todayFrom)
         assertEquals(2, first.todayTo)
         assertEquals(2, first.pagesLeftToday)
 
-        val third = KhatmahProgress.of(plan, QuranPosition(2, 5), pages, start.plusDays(2))
+        val third = KhatmahProgress.of(plan.copy(reached = QuranPosition(2, 5)), pages, start.plusDays(2))
         assertEquals(2, third.pagesRead)
         assertEquals(3, third.todayFrom)
         assertEquals(6, third.todayTo)
@@ -91,7 +91,7 @@ class KhatmahTest {
 
     @Test
     fun readingAheadLeavesNothingForToday() {
-        val progress = KhatmahProgress.of(KhatmahPlan(start, days = 5), QuranPosition(2, 11), pages, start)
+        val progress = KhatmahProgress.of(KhatmahPlan(start, days = 5, reached = QuranPosition(2, 11)), pages, start)
         assertEquals(5, progress.pagesRead)
         assertEquals(0, progress.pagesLeftToday)
         assertTrue(progress.ahead > 0)
@@ -99,7 +99,7 @@ class KhatmahTest {
 
     @Test
     fun aPlanCanStartPartWay() {
-        val progress = KhatmahProgress.of(KhatmahPlan(start, days = 2, startPage = 7), QuranPosition(2, 1), pages, start)
+        val progress = KhatmahProgress.of(KhatmahPlan(start, days = 2, startPage = 7, reached = QuranPosition(2, 1)), pages, start)
         assertEquals(4, progress.totalPages)
         assertEquals(0, progress.pagesRead)
         assertEquals(7, progress.todayFrom)
@@ -107,8 +107,17 @@ class KhatmahTest {
     }
 
     @Test
+    fun onlyReadingOnFromItsPlaceBelongsToTheKhatmah() {
+        val reached = QuranPosition(2, 7)
+        assertTrue(pages.carriesOn(reached, QuranPosition(2, 7)))
+        assertTrue(pages.carriesOn(reached, QuranPosition(2, 9)))
+        assertFalse(pages.carriesOn(reached, QuranPosition(2, 1)))
+        assertFalse(pages.carriesOn(reached, QuranPosition(18, 1)))
+    }
+
+    @Test
     fun finishingAnNasCompletesIt() {
-        val progress = KhatmahProgress.of(KhatmahPlan(start, days = 5), QuranPosition(114, 6), pages, start.plusDays(3))
+        val progress = KhatmahProgress.of(KhatmahPlan(start, days = 5, reached = QuranPosition(114, 6)), pages, start.plusDays(3))
         assertTrue(progress.complete)
         assertEquals(1f, progress.fraction)
     }

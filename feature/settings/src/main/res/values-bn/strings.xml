@@ -6,7 +6,7 @@
     <string name="feature_settings_colours">রঙের থিম</string>
     <string name="feature_settings_colours_free">সব থিম বিনামূল্যে।</string>
     <string name="feature_settings_style">স্টাইল</string>
-    <string name="feature_settings_style_body">একই অ্যাপ চার রূপে। রং আপনার বাছাই মতোই থাকে।</string>
+    <string name="feature_settings_style_body">একই অ্যাপ, ভিন্ন রূপে। রং আপনার বাছাই মতোই থাকে।</string>
     <string name="feature_settings_style_classic">ক্লাসিক</string>
     <string name="feature_settings_style_sleek">মসৃণ</string>
     <string name="feature_settings_style_glass">কাচ</string>
@@ -89,7 +89,7 @@
     <string name="feature_settings_src_english">ইংরেজি অনুবাদ</string>
     <string name="feature_settings_src_english_body">জিকির, ইমাম নববীর চল্লিশ হাদিস ও নবী ﷺ সম্পর্কিত তথ্যের ইংরেজি Deen-এর জন্য লেখা এবং একজন যোগ্য পর্যালোচকের পর্যালোচনার অপেক্ষায়।</string>
     <string name="feature_settings_src_adhan">আজানের রেকর্ডিং</string>
-    <string name="feature_settings_src_adhan_body">Wikimedia Commons: “Beautiful adhan” (CC0), Andrewler-এর “Azan” (CC BY-SA 4.0), Atcovi-র আপলোড করা “The Adhan – Aaqib Azeez” (CC BY-SA 4.0, শব্দমাত্রা সমন্বিত)।</string>
+    <string name="feature_settings_src_adhan_body">Wikimedia Commons: Seyfula Islam-এর “Adhan, Great Mosque of Mecca” (CC BY 3.0, ছাঁটা ও শব্দমাত্রা সমন্বিত), Andrewler-এর “Azan” (CC BY-SA 4.0), Atcovi-র আপলোড করা “The Adhan – Aaqib Azeez” (CC BY-SA 4.0, শব্দমাত্রা সমন্বিত)।</string>
     <string name="feature_settings_src_tafsir">তাফসির ও অর্থ</string>
     <string name="feature_settings_src_tafsir_body">তাফসিরে জালালাইন আপনার ফোনে আছে। ইবনে কাসির, বাগাভি ও কুরতুবি কোনো সূরা প্রথমবার খুললে tafsir_api ডেটাসেট (MIT) থেকে ডাউনলোড হয়। সবই প্রাচীন পাঠ। ইংরেজি অর্থ: এম. পিকথল (১৯৩০, জনসাধারণের সম্পত্তি)।</string>
     <string name="feature_settings_src_recitation">তিলাওয়াত</string>

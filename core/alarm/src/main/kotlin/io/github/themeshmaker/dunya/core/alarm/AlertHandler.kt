@@ -33,6 +33,7 @@ class AlertHandler @Inject constructor(
     suspend fun onAlarm(intent: Intent) {
         val alert = intent.readAlert() ?: return
         val firedAt = clock.instant()
+        scheduler.delivered(alert)
         val inputs = state.inputs()
         val zone = inputs?.location?.zoneId ?: ZoneId.systemDefault()
         val ahead = alert.kind == AlertKind.REMINDER || alert.kind == AlertKind.MASJID

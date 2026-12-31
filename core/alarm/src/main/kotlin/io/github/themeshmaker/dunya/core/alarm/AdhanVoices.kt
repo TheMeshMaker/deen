@@ -42,7 +42,7 @@ class AdhanVoices @Inject constructor(@ApplicationContext private val context: C
     }
 
     val bundled: List<Bundled> = listOf(
-        Bundled(AdhanVoice.DEFAULT, R.string.core_alarm_voice_default, 154),
+        Bundled(AdhanVoice.DEFAULT, R.string.core_alarm_voice_default, 187),
         Bundled(AdhanVoice.TRADITIONAL, R.string.core_alarm_voice_traditional, 183),
         Bundled(AdhanVoice.AAQIB, R.string.core_alarm_voice_aaqib, 87)
     )

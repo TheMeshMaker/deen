@@ -44,7 +44,8 @@ class DeenPreferencesDataSource @Inject constructor(private val dataStore: DataS
                 showTranslation = prefs.reading.showTranslation,
                 haptics = prefs.reading.haptics,
                 reciterId = prefs.reading.reciterId,
-                tafsirId = prefs.reading.tafsirId
+                tafsirId = prefs.reading.tafsirId,
+                pageView = prefs.reading.pageView
             ),
             liquid = prefs.liquid.let {
                 LiquidSettings(
@@ -113,7 +114,8 @@ class DeenPreferencesDataSource @Inject constructor(private val dataStore: DataS
                     settings.showTranslation,
                     settings.haptics,
                     settings.reciterId,
-                    settings.tafsirId
+                    settings.tafsirId,
+                    settings.pageView
                 )
             )
         }

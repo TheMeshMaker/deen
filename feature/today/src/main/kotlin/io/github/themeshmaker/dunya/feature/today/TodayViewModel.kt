@@ -30,12 +30,14 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -64,6 +66,7 @@ sealed interface TodayUiState {
     data class Ready(
         val schedule: PrayerSchedule,
         val next: NextPrayer,
+        /** The current minute. The countdown follows [TodayViewModel.now], so the rest of the screen isn't redrawn each second. */
         val now: Instant,
         val alerts: AlertSettings,
         /** Notifications or exact alarms are off: the adhan can't work properly. */
@@ -82,10 +85,36 @@ class TodayViewModel @Inject constructor(
 ) : ViewModel() {
     private val activity = activityRepository
 
-    private val daily = MutableStateFlow<Pair<Hadith?, ProphetFact?>>(null to null)
+    /** Ticks on each wall-clock second, only while the screen is visible (WhileSubscribed). */
+    private val seconds = flow {
+        while (true) {
+            emit(clock.instant())
+            delay(MILLIS_PER_SECOND - clock.millis() % MILLIS_PER_SECOND)
+        }
+    }
+    private val minutes = seconds.map { it.truncatedTo(ChronoUnit.MINUTES) }.distinctUntilChanged()
+
+    /** For the countdown. */
+    val now: StateFlow<Instant> = seconds.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), clock.instant())
+
+    /** Today's hadith and fact; new ones at midnight even if the app stays open. */
+    private val daily: StateFlow<Pair<Hadith?, ProphetFact?>> = minutes
+        .map { it.atZone(ZoneId.systemDefault()).toLocalDate() }
+        .distinctUntilChanged()
+        .map { today ->
+            DailyContent.pick(content.nawawi(), today, DailyContent.HADITH_SALT) to
+                DailyContent.pick(content.prophetFacts(), today, DailyContent.FACT_SALT)
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null to null)
     private val surahs = MutableStateFlow<List<Surah>>(emptyList())
     private val pages = MutableStateFlow<QuranPages?>(null)
-    private var dailyFor: LocalDate? = null
+
+    init {
+        viewModelScope.launch {
+            surahs.value = content.surahs()
+            pages.value = QuranPages(content.pageStarts())
+        }
+    }
 
     val extras: StateFlow<TodayExtras> = combine(daily, surahs, pages, activity.activity) { (hadith, fact), list, index, a ->
         TodayExtras(
@@ -100,24 +129,13 @@ class TodayViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodayExtras())
 
-    val uiStyleSleek: StateFlow<Boolean> = userData.userData.map { it.uiStyle.immersive }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
-
-    /** Ticks on each wall-clock second, only while the screen is visible (WhileSubscribed). */
-    private val seconds = flow {
-        while (true) {
-            emit(clock.instant())
-            delay(MILLIS_PER_SECOND - clock.millis() % MILLIS_PER_SECOND)
-        }
-    }
-
     private val status = MutableStateFlow(reliability.status())
 
     val uiState: StateFlow<TodayUiState> = combine(
         observePrayerSchedule().filterNotNull(),
         userData.userData.map { it.alertSettings },
         status,
-        seconds
+        minutes
     ) { schedule, alerts, s: ReliabilityStatus, now ->
         TodayUiState.Ready(
             schedule = schedule,
@@ -131,16 +149,6 @@ class TodayViewModel @Inject constructor(
     /** Call on resume: permissions may have changed in system settings. */
     fun refresh() {
         status.value = reliability.status()
-        val today = LocalDate.now(clock.withZone(ZoneId.systemDefault()))
-        if (dailyFor != today) {
-            dailyFor = today
-            viewModelScope.launch {
-                daily.value = DailyContent.pick(content.nawawi(), today, DailyContent.HADITH_SALT) to
-                    DailyContent.pick(content.prophetFacts(), today, DailyContent.FACT_SALT)
-                if (surahs.value.isEmpty()) surahs.value = content.surahs()
-                if (pages.value == null) pages.value = QuranPages(content.pageStarts())
-            }
-        }
     }
 
     /** Ticks [prayer] of [day] (the location's date) as prayed, or unticks it. */

@@ -6,7 +6,7 @@
     <string name="feature_settings_colours">Thème de couleur</string>
     <string name="feature_settings_colours_free">Tous les thèmes sont gratuits.</string>
     <string name="feature_settings_style">Style</string>
-    <string name="feature_settings_style_body">La même appli sous quatre apparences. Les couleurs restent celles que vous avez choisies.</string>
+    <string name="feature_settings_style_body">La même appli, avec une autre apparence. Les couleurs restent celles que vous avez choisies.</string>
     <string name="feature_settings_style_classic">Classique</string>
     <string name="feature_settings_style_sleek">Épuré</string>
     <string name="feature_settings_style_glass">Verre</string>
@@ -89,7 +89,7 @@
     <string name="feature_settings_src_english">Traductions anglaises</string>
     <string name="feature_settings_src_english_body">L’anglais des adhkar, des quarante hadiths d’an-Nawawi et des faits sur le Prophète ﷺ a été écrit pour Deen et attend la relecture d’une personne qualifiée.</string>
     <string name="feature_settings_src_adhan">Enregistrements de l’adhan</string>
-    <string name="feature_settings_src_adhan_body">Wikimedia Commons : « Beautiful adhan » (CC0), « Azan » par Andrewler (CC BY-SA 4.0), « The Adhan – Aaqib Azeez » publié par Atcovi (CC BY-SA 4.0, volume ajusté).</string>
+    <string name="feature_settings_src_adhan_body">Wikimedia Commons : « Adhan, Great Mosque of Mecca » par Seyfula Islam (CC BY 3.0, raccourci et volume ajusté), « Azan » par Andrewler (CC BY-SA 4.0), « The Adhan – Aaqib Azeez » publié par Atcovi (CC BY-SA 4.0, volume ajusté).</string>
     <string name="feature_settings_src_tafsir">Tafsir et sens</string>
     <string name="feature_settings_src_tafsir_body">Le tafsir al-Jalalayn est sur votre téléphone. Ibn Kathir, al-Baghawi et al-Qurtubi se téléchargent depuis le jeu de données tafsir_api (MIT) à la première ouverture d’une sourate. Ce sont tous des textes classiques. Sens en anglais : M. Pickthall (1930, domaine public).</string>
     <string name="feature_settings_src_recitation">Récitations</string>

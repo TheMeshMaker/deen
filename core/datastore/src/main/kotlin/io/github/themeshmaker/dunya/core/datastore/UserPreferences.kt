@@ -43,7 +43,8 @@ data class ReadingPreferences(
     val showTranslation: Boolean = true,
     val haptics: Boolean = true,
     val reciterId: String = "Alafasy_128kbps",
-    val tafsirId: String = "jalalayn"
+    val tafsirId: String = "jalalayn",
+    val pageView: Boolean = false
 )
 
 @Serializable

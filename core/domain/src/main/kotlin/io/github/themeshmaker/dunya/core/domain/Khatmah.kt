@@ -26,6 +26,9 @@ class QuranPages(private val starts: List<QuranPosition>) {
         return low + 1
     }
 
+    /** Whether reading at [position] carries on from [reached]: about the same page, or just after it. */
+    fun carriesOn(reached: QuranPosition, position: QuranPosition): Boolean = pageOf(position) - pageOf(reached) in -1..2
+
     /** The first verse on [page] (1-based). */
     fun start(page: Int): QuranPosition = starts[(page - 1).coerceIn(0, starts.lastIndex)]
 
@@ -54,13 +57,14 @@ data class KhatmahProgress(
 
     companion object {
         /**
-         * @param lastRead where the reader last stopped; pages before its page count as read.
+         * Pages before the one [KhatmahPlan.reached] is on count as read.
          * Finishing An-Nas completes the plan.
          */
-        fun of(plan: KhatmahPlan, lastRead: QuranPosition?, pages: QuranPages, today: LocalDate): KhatmahProgress {
+        fun of(plan: KhatmahPlan, pages: QuranPages, today: LocalDate): KhatmahProgress {
+            val reached = plan.reached
             val total = pages.count - plan.startPage + 1
-            val currentPage = lastRead?.let(pages::pageOf)?.coerceAtLeast(plan.startPage) ?: plan.startPage
-            val complete = lastRead != null && lastRead.surah == LAST_SURAH && lastRead.ayah >= LAST_SURAH_AYAHS
+            val currentPage = reached?.let(pages::pageOf)?.coerceAtLeast(plan.startPage) ?: plan.startPage
+            val complete = reached != null && reached.surah == LAST_SURAH && reached.ayah >= LAST_SURAH_AYAHS
             val read = if (complete) total else (currentPage - plan.startPage).coerceIn(0, total)
             val day = (ChronoUnit.DAYS.between(plan.startedOn, today) + 1).toInt().coerceAtLeast(1)
             val days = plan.days.coerceAtLeast(1)

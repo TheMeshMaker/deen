@@ -42,6 +42,30 @@ class ContentAssetsTest {
     }
 
     @Test
+    fun everydaySpellingFindsTheUthmaniText() {
+        fun found(query: String, surah: Int, ayah: Int) = assertTrue(
+            "$query not found in $surah:$ayah",
+            ArabicText.skeleton(query) in ArabicText.skeleton(quran.getValue(surah)[ayah - 1].text)
+        )
+        found("الحمد لله رب العالمين", 1, 2)
+        found("الرحمن الرحيم", 1, 3)
+        found("مالك يوم الدين", 1, 4)
+        found("ويقيمون الصلاة", 2, 3)
+        found("وآتوا الزكاة", 2, 43)
+        found("إبراهيم", 2, 124)
+        found("يا أيها الذين آمنوا", 2, 153)
+        found("شهر رمضان الذي أنزل فيه القرآن", 2, 185)
+        found("الله لا إله إلا هو الحي القيوم", 2, 255)
+        found("السماوات", 2, 255)
+        found("الليل", 2, 164)
+        found("التوراة", 3, 3)
+        found("يسألونك", 2, 189)
+        found("النبيين", 2, 61)
+        found("داود", 2, 251)
+        found("قل هو الله أحد", 112, 1)
+    }
+
+    @Test
     fun adhkarParseAndEveryQuranReferenceExists() {
         val categories = parseAdhkar(asset("adhkar.json").readText())
         assertTrue(categories.size >= 9)

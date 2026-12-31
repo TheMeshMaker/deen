@@ -44,7 +44,7 @@ data class ActivityPreferences(
 )
 
 @Serializable
-data class KhatmahPreferences(val startedOn: String, val days: Int, val startPage: Int = 1)
+data class KhatmahPreferences(val startedOn: String, val days: Int, val startPage: Int = 1, val reached: PositionPreferences? = null)
 
 @Serializable
 data class PositionPreferences(val surah: Int, val ayah: Int)
@@ -82,7 +82,11 @@ class ActivityDataSource @Inject constructor(@ActivityStore private val dataStor
                 date to names.mapNotNull { name -> Prayer.entries.firstOrNull { it.name == name }?.takeIf { it.isPrayer } }.toSet()
             }.toMap(),
             khatmah = prefs.khatmah?.let { k ->
-                k.startedOn.toDate()?.let { KhatmahPlan(it, k.days.coerceIn(1, 365), k.startPage.coerceIn(1, KhatmahPlan.PAGES)) }
+                k.startedOn.toDate()?.let {
+                    // Plans from before a khatmah kept its own place followed the last verse read.
+                    val reached = (k.reached ?: prefs.lastRead)?.toModel()
+                    KhatmahPlan(it, k.days.coerceIn(1, 365), k.startPage.coerceIn(1, KhatmahPlan.PAGES), reached)
+                }
             },
             challenges = prefs.challenges.mapNotNull { (day, names) ->
                 val date = day.toDate() ?: return@mapNotNull null
@@ -120,12 +124,29 @@ class ActivityDataSource @Inject constructor(@ActivityStore private val dataStor
 
     suspend fun setKhatmah(plan: KhatmahPlan?) {
         dataStore.updateData { prefs ->
-            prefs.copy(khatmah = plan?.let { KhatmahPreferences(it.startedOn.toString(), it.days, it.startPage) })
+            prefs.copy(
+                khatmah = plan?.let {
+                    KhatmahPreferences(
+                        it.startedOn.toString(),
+                        it.days,
+                        it.startPage,
+                        it.reached?.let { at ->
+                            PositionPreferences(at.surah, at.ayah)
+                        }
+                    )
+                }
+            )
         }
     }
 
-    suspend fun setLastRead(position: QuranPosition) {
-        dataStore.updateData { it.copy(lastRead = PositionPreferences(position.surah, position.ayah)) }
+    suspend fun setLastRead(position: QuranPosition, khatmah: Boolean = false) {
+        val at = PositionPreferences(position.surah, position.ayah)
+        dataStore.updateData { prefs ->
+            prefs.copy(
+                lastRead = at,
+                khatmah = prefs.khatmah?.let { it.copy(reached = if (khatmah) at else it.reached ?: prefs.lastRead) }
+            )
+        }
     }
 
     suspend fun toggleBookmark(position: QuranPosition) {

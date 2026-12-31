@@ -20,9 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -32,8 +30,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -49,15 +45,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.themeshmaker.dunya.core.designsystem.component.DeenCard
+import io.github.themeshmaker.dunya.core.designsystem.component.DeenSearchField
 import io.github.themeshmaker.dunya.core.designsystem.component.DeenTabScaffold
+import io.github.themeshmaker.dunya.core.designsystem.component.FitText
 import io.github.themeshmaker.dunya.core.designsystem.component.GradientHero
 import io.github.themeshmaker.dunya.core.designsystem.component.PillChoice
+import io.github.themeshmaker.dunya.core.designsystem.component.SectionLabel
 import io.github.themeshmaker.dunya.core.designsystem.component.StarBadge
 import io.github.themeshmaker.dunya.core.designsystem.component.ThinProgress
 import io.github.themeshmaker.dunya.core.designsystem.component.paddingExceptBottom
@@ -70,6 +69,7 @@ import io.github.themeshmaker.dunya.core.model.KhatmahPlan
 import io.github.themeshmaker.dunya.core.model.QuranPosition
 import io.github.themeshmaker.dunya.core.model.Revelation
 import io.github.themeshmaker.dunya.core.model.Surah
+import io.github.themeshmaker.dunya.core.model.VerseMatch
 import io.github.themeshmaker.dunya.core.ui.R as UiR
 import io.github.themeshmaker.dunya.core.ui.isArabicUi
 import io.github.themeshmaker.dunya.core.ui.localDigits
@@ -94,7 +94,7 @@ internal fun QuranHomeScreenRoute(
 internal class KhatmahActions(val onStart: (days: Int, fromCurrentPage: Boolean) -> Unit, val onEnd: () -> Unit)
 
 @Composable
-private fun QuranHomeScreen(
+internal fun QuranHomeScreen(
     state: QuranHomeUiState,
     onOpen: (Int, Int) -> Unit,
     onOpenTafsir: (Int) -> Unit,
@@ -129,27 +129,17 @@ private fun QuranHomeScreen(
                 }
             }
             item(key = "search") {
-                OutlinedTextField(
-                    value = state.query,
-                    onValueChange = onQuery,
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text(stringResource(R.string.feature_quran_search)) },
-                    leadingIcon = { Icon(painterResource(DeenIcons.Search), contentDescription = null) },
+                DeenSearchField(
+                    query = state.query,
+                    onQueryChange = onQuery,
+                    placeholder = stringResource(R.string.feature_quran_search),
                     trailingIcon = {
                         if (state.query.isNotEmpty()) {
                             IconButton(onClick = { onQuery("") }) {
                                 Icon(painterResource(DeenIcons.Reset), contentDescription = stringResource(UiR.string.core_ui_clear))
                             }
                         }
-                    },
-                    singleLine = true,
-                    shape = CircleShape,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        unfocusedContainerColor = look.card,
-                        focusedContainerColor = look.card,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
-                    )
+                    }
                 )
             }
             item(key = "tabs") {
@@ -170,18 +160,32 @@ private fun QuranHomeScreen(
                 )
             }
             when (state.tab) {
-                QuranTab.SURAHS -> itemsIndexed(state.filtered, key = { _, s -> "s${s.number}" }) { index, surah ->
-                    SurahRow(
-                        surah,
-                        onClick = {
-                            onOpen(surah.number, 1)
-                        },
-                        onTafsir = { onOpenTafsir(surah.number) },
-                        modifier = placement().rise(
-                            entrance,
-                            index + 1
+                QuranTab.SURAHS -> {
+                    val surahs = state.filtered
+                    itemsIndexed(surahs, key = { _, s -> "s${s.number}" }) { index, surah ->
+                        SurahRow(
+                            surah,
+                            onClick = { onOpen(surah.number, 1) },
+                            onTafsir = { onOpenTafsir(surah.number) },
+                            modifier = placement().rise(entrance, index + 1)
                         )
-                    )
+                    }
+                    if (state.matches.isNotEmpty()) {
+                        item(key = "verses") { SectionLabel(stringResource(R.string.feature_quran_found_verses)) }
+                        items(state.matches, key = { "v${it.position.surah}:${it.position.ayah}" }) { match ->
+                            val surah = state.surah(match.position.surah) ?: return@items
+                            VerseMatchRow(match, surah, onClick = { onOpen(surah.number, match.position.ayah) }, modifier = placement())
+                        }
+                    } else if (surahs.isEmpty() && state.surahs.isNotEmpty()) {
+                        item(key = "nothing") {
+                            Text(
+                                stringResource(R.string.feature_quran_found_nothing),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(16.dp)
+                            )
+                        }
+                    }
                 }
 
                 QuranTab.JUZ -> itemsIndexed(state.juz, key = { _, j -> "j${j.juz}" }) { index, juz ->
@@ -285,15 +289,37 @@ private fun ContinueCard(surah: Surah, position: QuranPosition, onOpen: (Int, In
 }
 
 @Composable
+private fun VerseMatchRow(match: VerseMatch, surah: Surah, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    DeenCard(onClick = onClick, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp), modifier = modifier) {
+        Text(
+            stringResource(R.string.feature_quran_position, surahTitle(surah), localDigits(match.position.ayah)),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Text(
+            match.text,
+            style = DeenTextStyles.quran.scaled(0.8f),
+            textAlign = TextAlign.Right,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth()
+        )
+        match.meaning?.let {
+            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
 internal fun surahTitle(surah: Surah): String = if (isArabicUi) surah.arabicName else surah.transliteration
 
 @Composable
 private fun SurahRow(surah: Surah, onClick: () -> Unit, onTafsir: () -> Unit, modifier: Modifier = Modifier) {
     DeenCard(onClick = onClick, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp), modifier = modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             StarBadge(localDigits(surah.number))
             Column(Modifier.weight(1f)) {
-                Text(surahTitle(surah), style = MaterialTheme.typography.titleMedium)
+                FitText(surahTitle(surah), MaterialTheme.typography.titleMedium)
                 if (!isArabicUi) {
                     Text(
                         surah.translation,
@@ -419,7 +445,7 @@ private fun KhatmahCard(state: QuranHomeUiState, onOpen: (Int, Int) -> Unit, onP
                 }
                 if (!progress.complete) {
                     Button(onClick = {
-                        val at = state.lastRead?.takeIf { pages.pageOf(it) >= progress.plan.startPage } ?: pages.start(progress.todayFrom)
+                        val at = progress.plan.reached ?: pages.start(progress.todayFrom)
                         onOpen(at.surah, at.ayah)
                     }) { Text(stringResource(R.string.feature_quran_khatmah_read)) }
                 }

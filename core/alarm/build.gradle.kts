@@ -17,4 +17,6 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.work.runtime)
     implementation(libs.kotlinx.serialization.json)
+
+    testImplementation(libs.robolectric)
 }

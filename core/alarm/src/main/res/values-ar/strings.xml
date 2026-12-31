@@ -41,7 +41,7 @@
     </plurals>
     <string name="core_alarm_masjid_action">أذكار المسجد</string>
 
-    <string name="core_alarm_voice_default">دِين</string>
+    <string name="core_alarm_voice_default">المسجد الحرام، مكة</string>
     <string name="core_alarm_voice_traditional">تقليدي</string>
     <string name="core_alarm_voice_aaqib">عاقب عزيز</string>
     <string name="core_alarm_voice_custom">تسجيلك الخاص</string>

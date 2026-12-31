@@ -147,7 +147,7 @@ class AdhkarChallengesScreenshotTest {
     @Test fun classicDark() = shoot("classic-dark", UiStyle.CLASSIC, dark = true, done = ChallengeKind.entries.toSet(), streak = 5)
 
     @Test
-    @Config(qualifiers = "ar-w412dp-h700dp-xxhdpi")
+    @Config(qualifiers = "ar-ldrtl-w412dp-h700dp-xxhdpi")
     fun arabic() = shoot("arabic", UiStyle.SLEEK, items = everything.drop(3).take(3), done = emptySet(), streak = 0)
 
     /** The whole Adhkar tab in Liquid, for the trailer and the store listing. */
@@ -191,10 +191,10 @@ class AdhkarChallengesScreenshotTest {
     fun tabLiquid() = tab("liquid", ThemeStyle.EMERALD, dark = false)
 
     @Test
-    @Config(qualifiers = "ar-w412dp-h915dp-xxhdpi")
+    @Config(qualifiers = "ar-ldrtl-w412dp-h915dp-xxhdpi")
     fun tabLiquidArabicDark() = tab("liquid-ar-dark", ThemeStyle.KISWAH, dark = true)
 
     @Test
-    @Config(qualifiers = "ar-w412dp-h915dp-xxhdpi")
+    @Config(qualifiers = "ar-ldrtl-w412dp-h915dp-xxhdpi")
     fun tabLiquidArabic() = tab("liquid-ar", ThemeStyle.EMERALD, dark = false)
 }

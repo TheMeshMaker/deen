@@ -112,6 +112,7 @@ dependencies {
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.work.runtime)
     implementation(libs.kotlinx.serialization.core)
 
     // Google Play services are only ever linked into the Play build.

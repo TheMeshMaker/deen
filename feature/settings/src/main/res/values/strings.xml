@@ -5,7 +5,7 @@
     <string name="feature_settings_colours">Colour theme</string>
     <string name="feature_settings_colours_free">All themes are free.</string>
     <string name="feature_settings_style">Style</string>
-    <string name="feature_settings_style_body">The same app in four looks. Colours stay as you chose them.</string>
+    <string name="feature_settings_style_body">The same app with a different look. Colours stay as you chose them.</string>
     <string name="feature_settings_style_classic">Classic</string>
     <string name="feature_settings_style_sleek">Sleek</string>
     <string name="feature_settings_style_glass">Glass</string>
@@ -88,7 +88,7 @@
     <string name="feature_settings_src_english">English translations</string>
     <string name="feature_settings_src_english_body">The English of the adhkar, an-Nawawi\'s Forty and the facts about the Prophet ﷺ was written for Deen and is awaiting review by a qualified reviewer.</string>
     <string name="feature_settings_src_adhan">Adhan recordings</string>
-    <string name="feature_settings_src_adhan_body">Wikimedia Commons: “Beautiful adhan” (CC0), “Azan” by Andrewler (CC BY-SA 4.0), “The Adhan – Aaqib Azeez” uploaded by Atcovi (CC BY-SA 4.0, loudness adjusted).</string>
+    <string name="feature_settings_src_adhan_body">Wikimedia Commons: “Adhan, Great Mosque of Mecca” by Seyfula Islam (CC BY 3.0, shortened and loudness adjusted), “Azan” by Andrewler (CC BY-SA 4.0), “The Adhan – Aaqib Azeez” uploaded by Atcovi (CC BY-SA 4.0, loudness adjusted).</string>
     <string name="feature_settings_src_tafsir">Tafsir and meaning</string>
     <string name="feature_settings_src_tafsir_body">Tafsir al-Jalalayn is on your phone. Ibn Kathir, al-Baghawi and al-Qurtubi download from the tafsir_api dataset (MIT) the first time you open a surah. All are classical texts. English meaning: M. Pickthall (1930, public domain).</string>
     <string name="feature_settings_src_recitation">Recitations</string>

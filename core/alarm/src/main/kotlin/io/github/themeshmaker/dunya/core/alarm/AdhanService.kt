@@ -20,6 +20,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -40,9 +41,11 @@ import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Plays the adhan in the foreground (`mediaPlayback`) on the **alarm** stream: since Android 17
@@ -67,15 +70,31 @@ class AdhanService : Service() {
 
     private var player: MediaPlayer? = null
     private var focusRequest: AudioFocusRequest? = null
-    private var screenOffRegistered = false
+    private var screenRegistered = false
 
     private var current: PlannedAlert? = null
     private var currentZone: ZoneId = ZoneId.systemDefault()
     private var currentVoice: String = AdhanVoice.DEFAULT
     private var firedAt: Instant = Instant.EPOCH
 
-    private val screenOffReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = finish(AlertOutcome.PLAYED)
+    private var startedAt = 0L
+
+    /** The screen was off when the adhan began, and only the alert itself has lit it since. */
+    private var litByAlert = false
+
+    /**
+     * The power button silences the adhan. Some phones light the screen for a notification and put it
+     * out again by themselves a few seconds later; that first "screen off" is not the button.
+     */
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val playedFor = SystemClock.elapsedRealtime() - startedAt
+            when {
+                intent.action == Intent.ACTION_SCREEN_ON -> if (playedFor > LIT_BY_ALERT_MS) litByAlert = false
+                litByAlert && playedFor > SHORTEST_SCREEN_TIMEOUT_MS -> litByAlert = false
+                else -> finish(AlertOutcome.PLAYED)
+            }
+        }
     }
 
     override fun onBind(intent: Intent?) = null
@@ -96,6 +115,9 @@ class AdhanService : Service() {
         currentZone = intent.getStringExtra(EXTRA_ZONE)?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: ZoneId.systemDefault()
         firedAt = Instant.ofEpochMilli(intent.getLongExtra(EXTRA_FIRED_AT, System.currentTimeMillis()))
         currentVoice = intent.getStringExtra(EXTRA_VOICE) ?: AdhanVoice.DEFAULT
+
+        startedAt = SystemClock.elapsedRealtime()
+        litByAlert = !getSystemService(PowerManager::class.java).isInteractive
 
         // Must be first: the system only allows a few seconds between start and startForeground.
         ServiceCompat.startForeground(
@@ -148,8 +170,9 @@ class AdhanService : Service() {
             if (voice != AdhanVoice.DEFAULT) retryWithDefault(audio) else finish(AlertOutcome.FALLBACK_NOTIFICATION)
             return
         }
-        ContextCompat.registerReceiver(this, screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
-        screenOffRegistered = true
+        val screen = IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) }
+        ContextCompat.registerReceiver(this, screenReceiver, screen, ContextCompat.RECEIVER_NOT_EXPORTED)
+        screenRegistered = true
         mainHandler.postDelayed(timeout, MAX_PLAY_MS)
     }
 
@@ -168,9 +191,9 @@ class AdhanService : Service() {
         }
         current = null
         mainHandler.removeCallbacks(timeout)
-        if (screenOffRegistered) {
-            runCatching { unregisterReceiver(screenOffReceiver) }
-            screenOffRegistered = false
+        if (screenRegistered) {
+            runCatching { unregisterReceiver(screenReceiver) }
+            screenRegistered = false
         }
         player?.runCatching {
             stop()
@@ -187,7 +210,9 @@ class AdhanService : Service() {
         }
         val entry = AlertLogEntry(alert.prayer.takeIf { alert.kind != AlertKind.TEST }, alert.kind, alert.at, firedAt, outcome)
         scope.launch {
-            state.appendLog(entry)
+            // The service may be on its way out (and this scope with it): the entry must still be written,
+            // or the reliability screen would report this alert as lost.
+            withContext(NonCancellable) { state.appendLog(entry) }
             if (stopService && current == null) stopSelf()
         }
     }
@@ -226,6 +251,12 @@ class AdhanService : Service() {
 
         /** Safety net in case the audio never reports completion. */
         private const val MAX_PLAY_MS = 6 * 60 * 1000L
+
+        /** A screen that comes on this soon after the start was lit by our notification, not by a person. */
+        private const val LIT_BY_ALERT_MS = 2_000L
+
+        /** No phone puts its screen out sooner than this; a quicker "off" is the power button. */
+        private const val SHORTEST_SCREEN_TIMEOUT_MS = 4_000L
 
         internal fun intent(
             context: Context,

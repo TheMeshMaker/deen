@@ -377,7 +377,11 @@ private fun DhikrCard(item: DhikrView, scale: Float, showTranslation: Boolean, o
         if (reward != null) RewardNote(reward.text(), stated = dhikr.virtue != null, Modifier.padding(top = 12.dp))
         if (showDetails) {
             HorizontalDivider(Modifier.padding(vertical = 10.dp))
-            Text(dhikr.reference.text(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                localDigits(dhikr.reference.text()),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = { showDetails = !showDetails }) {

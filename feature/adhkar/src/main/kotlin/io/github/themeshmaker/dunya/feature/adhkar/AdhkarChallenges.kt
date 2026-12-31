@@ -409,7 +409,7 @@ private fun DuaChallenge(item: ChallengeView.Dua, state: ChallengesUiState) {
     }
     val from = listOfNotNull(
         stringResource(R.string.feature_adhkar_challenge_from, item.category.title.text()),
-        dua.reference.text().takeIf { it.isNotBlank() }
+        localDigits(dua.reference.text()).takeIf { it.isNotBlank() }
     ).joinToString(" · ")
     if (from.isNotEmpty()) {
         Text(from, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

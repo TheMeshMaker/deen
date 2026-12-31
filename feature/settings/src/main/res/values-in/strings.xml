@@ -6,7 +6,7 @@
     <string name="feature_settings_colours">Tema warna</string>
     <string name="feature_settings_colours_free">Semua tema gratis.</string>
     <string name="feature_settings_style">Gaya</string>
-    <string name="feature_settings_style_body">Aplikasi yang sama dalam empat tampilan. Warna tetap seperti pilihan Anda.</string>
+    <string name="feature_settings_style_body">Aplikasi yang sama dengan tampilan berbeda. Warna tetap seperti pilihan Anda.</string>
     <string name="feature_settings_style_classic">Klasik</string>
     <string name="feature_settings_style_sleek">Elegan</string>
     <string name="feature_settings_style_glass">Kaca</string>
@@ -89,7 +89,7 @@
     <string name="feature_settings_src_english">Terjemahan bahasa Inggris</string>
     <string name="feature_settings_src_english_body">Terjemahan Inggris untuk zikir, Arbain Nawawi, dan fakta tentang Nabi ﷺ ditulis untuk Deen dan sedang menunggu tinjauan oleh peninjau yang berkompeten.</string>
     <string name="feature_settings_src_adhan">Rekaman azan</string>
-    <string name="feature_settings_src_adhan_body">Wikimedia Commons: “Beautiful adhan” (CC0), “Azan” oleh Andrewler (CC BY-SA 4.0), “The Adhan – Aaqib Azeez” diunggah oleh Atcovi (CC BY-SA 4.0, kenyaringan disesuaikan).</string>
+    <string name="feature_settings_src_adhan_body">Wikimedia Commons: “Adhan, Great Mosque of Mecca” oleh Seyfula Islam (CC BY 3.0, dipotong dan kenyaringan disesuaikan), “Azan” oleh Andrewler (CC BY-SA 4.0), “The Adhan – Aaqib Azeez” diunggah oleh Atcovi (CC BY-SA 4.0, kenyaringan disesuaikan).</string>
     <string name="feature_settings_src_tafsir">Tafsir dan makna</string>
     <string name="feature_settings_src_tafsir_body">Tafsir Jalalain tersimpan di ponsel Anda. Ibnu Katsir, al-Baghawi, dan al-Qurthubi diunduh dari dataset tafsir_api (MIT) saat pertama kali Anda membuka sebuah surah. Semuanya teks klasik. Makna bahasa Inggris: M. Pickthall (1930, domain publik).</string>
     <string name="feature_settings_src_recitation">Murotal</string>

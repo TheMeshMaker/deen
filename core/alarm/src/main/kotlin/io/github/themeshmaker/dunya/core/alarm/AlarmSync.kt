@@ -27,7 +27,6 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -65,15 +64,12 @@ class AlarmSync @Inject constructor(
 
 /**
  * Logs planned alarms that never arrived, so the reliability screen can say so, then re-plans:
- * - past ones with no log entry (the phone dropped them: force-stop, OEM cleaner, …);
+ * - past ones that were never delivered (the phone dropped them: force-stop, OEM cleaner, …);
  * - future ones the system no longer holds.
  */
 internal suspend fun repairMissing(state: AlarmStateStore, scheduler: AlertScheduler, clock: Clock) {
     val now = clock.instant()
-    val logged = state.log.first().map { it.prayer to it.scheduledAt }.toSet()
-    val missed = state.planned().filter { alert ->
-        alert.at.isBefore(now.minus(MISSED_GRACE)) && (alert.prayer to alert.at) !in logged
-    }
+    val missed = state.planned().filter { it.at.isBefore(now.minus(MISSED_GRACE)) }
     val missing = missed + scheduler.missingAlerts()
     if (missing.isEmpty()) return
     missing.forEach { state.appendLog(AlertLogEntry(it.prayer, it.kind, it.at, now, AlertOutcome.CLEARED_BY_SYSTEM)) }
@@ -81,7 +77,7 @@ internal suspend fun repairMissing(state: AlarmStateStore, scheduler: AlertSched
 }
 
 /** An alarm may run a little late; only call it missed after this. */
-private val MISSED_GRACE: Duration = Duration.ofMinutes(15)
+internal val MISSED_GRACE: Duration = Duration.ofMinutes(15)
 
 /** Every 6 hours: check that our alarms still exist and put back any that were cleared. */
 class AlarmGuardianWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {

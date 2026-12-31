@@ -7,12 +7,7 @@ package io.github.themeshmaker.dunya.feature.today
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -175,12 +170,15 @@ internal class PrayerRowActions(val onCycleAlert: (Prayer) -> Unit, val onToggle
 internal fun TodayRoute(actions: TodayActions, viewModel: TodayViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val extras by viewModel.extras.collectAsStateWithLifecycle()
+    val clock = viewModel.now.collectAsStateWithLifecycle()
     LifecycleResumeEffect(viewModel) {
         viewModel.refresh()
         onPauseOrDispose {}
     }
     when (val s = state) {
-        TodayUiState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        TodayUiState.Loading -> Box(Modifier.fillMaxSize().pageBackground(DeenTheme.look), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
 
         is TodayUiState.Ready -> {
             val rows = PrayerRowActions(
@@ -189,9 +187,9 @@ internal fun TodayRoute(actions: TodayActions, viewModel: TodayViewModel = hiltV
             )
             val look = DeenTheme.look
             when {
-                look.liquid -> LiquidToday(s, extras, actions, rows)
-                look.sleek -> SleekToday(s, extras, actions, rows)
-                else -> ClassicToday(s, extras, actions, rows)
+                look.liquid -> LiquidToday(s, { clock.value }, extras, actions, rows)
+                look.sleek -> SleekToday(s, { clock.value }, extras, actions, rows)
+                else -> ClassicToday(s, { clock.value }, extras, actions, rows)
             }
         }
     }
@@ -200,7 +198,13 @@ internal fun TodayRoute(actions: TodayActions, viewModel: TodayViewModel = hiltV
 // ---------------------------------------------------------------------------------------------- Classic
 
 @Composable
-internal fun ClassicToday(state: TodayUiState.Ready, extras: TodayExtras, actions: TodayActions, rows: PrayerRowActions) {
+internal fun ClassicToday(
+    state: TodayUiState.Ready,
+    clock: () -> Instant,
+    extras: TodayExtras,
+    actions: TodayActions,
+    rows: PrayerRowActions
+) {
     val schedule = state.schedule
     val zone = schedule.location.zoneId
     val isFriday = schedule.date.dayOfWeek == DayOfWeek.FRIDAY
@@ -221,7 +225,7 @@ internal fun ClassicToday(state: TodayUiState.Ready, extras: TodayExtras, action
             }
         }
         if (state.alarmSetupNeeded) SetupBanner(actions.onOpenReliability)
-        NextPrayerCard(state.next, state.now, zone, isFriday)
+        NextPrayerCard(state.next, state.now, clock, zone, isFriday)
         QuickActions(actions)
         DeenCard(contentPadding = PaddingValues(vertical = 8.dp)) {
             PrayerList(state, extras.prayed[schedule.date].orEmpty(), isFriday, rows)
@@ -261,11 +265,9 @@ private fun Header(schedule: PrayerSchedule, onChangeLocation: () -> Unit, modif
 }
 
 @Composable
-private fun NextPrayerCard(next: NextPrayer, now: Instant, zone: ZoneId, isFriday: Boolean) {
+private fun NextPrayerCard(next: NextPrayer, now: Instant, clock: () -> Instant, zone: ZoneId, isFriday: Boolean) {
     val timeFormatter = rememberTimeFormatter()
     val name = stringResource(next.prayer.labelRes(isFriday && next.prayer == Prayer.DHUHR))
-    val remaining = Duration.between(now, next.at).coerceAtLeast(Duration.ZERO)
-
     val gradient = DeenTheme.gradient
     Box(
         modifier = Modifier
@@ -285,7 +287,7 @@ private fun NextPrayerCard(next: NextPrayer, now: Instant, zone: ZoneId, isFrida
                     Text(name, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
                     Text(timeFormatter.format(next.at.atZone(zone)), style = MaterialTheme.typography.titleLarge)
                 }
-                Countdown(remaining, name, MaterialTheme.typography.displayMedium.fontSize.value)
+                Countdown(clock, next.at, name, MaterialTheme.typography.displayMedium.fontSize.value)
                 LinearProgressIndicator(
                     progress = { next.progress(now) },
                     modifier = Modifier
@@ -310,7 +312,13 @@ private fun NextPrayerCard(next: NextPrayer, now: Instant, zone: ZoneId, isFrida
  * and the prayer list floats up over the bottom of the header.
  */
 @Composable
-internal fun SleekToday(state: TodayUiState.Ready, extras: TodayExtras, actions: TodayActions, rows: PrayerRowActions) {
+internal fun SleekToday(
+    state: TodayUiState.Ready,
+    clock: () -> Instant,
+    extras: TodayExtras,
+    actions: TodayActions,
+    rows: PrayerRowActions
+) {
     val schedule = state.schedule
     val isFriday = schedule.date.dayOfWeek == DayOfWeek.FRIDAY
     val look = DeenTheme.look
@@ -370,7 +378,7 @@ internal fun SleekToday(state: TodayUiState.Ready, extras: TodayExtras, actions:
                             }
                         }
                         DateLine(schedule)
-                        RingCountdown(state, isFriday, Modifier.padding(top = 20.dp))
+                        RingCountdown(state, clock, isFriday, Modifier.padding(top = 20.dp))
                     }
                 }
             }
@@ -407,7 +415,13 @@ private val PATTERN_CELL = 48.dp
  * countdown ring on it, and the times, actions and cards as panes of dark glass that bend it.
  */
 @Composable
-internal fun LiquidToday(state: TodayUiState.Ready, extras: TodayExtras, actions: TodayActions, rows: PrayerRowActions) {
+internal fun LiquidToday(
+    state: TodayUiState.Ready,
+    clock: () -> Instant,
+    extras: TodayExtras,
+    actions: TodayActions,
+    rows: PrayerRowActions
+) {
     val schedule = state.schedule
     val isFriday = schedule.date.dayOfWeek == DayOfWeek.FRIDAY
     val gradient = DeenTheme.gradient
@@ -445,7 +459,7 @@ internal fun LiquidToday(state: TodayUiState.Ready, extras: TodayExtras, actions
                     }
                 }
                 DateLine(schedule)
-                RingCountdown(state, isFriday, Modifier.padding(vertical = 8.dp))
+                RingCountdown(state, clock, isFriday, Modifier.padding(vertical = 8.dp))
                 DeenCard(contentPadding = PaddingValues(vertical = 10.dp), modifier = Modifier.rise(entrance, 0, distance = 40.dp)) {
                     PrayerList(state, extras.prayed[schedule.date].orEmpty(), isFriday, rows)
                 }
@@ -492,7 +506,7 @@ private fun DateLine(schedule: PrayerSchedule) {
 
 /** The next prayer's name, countdown and time inside the ring. */
 @Composable
-private fun RingCountdown(state: TodayUiState.Ready, isFriday: Boolean, modifier: Modifier = Modifier) {
+private fun RingCountdown(state: TodayUiState.Ready, clock: () -> Instant, isFriday: Boolean, modifier: Modifier = Modifier) {
     val gradient = DeenTheme.gradient
     val timeFormatter = rememberTimeFormatter()
     val zone = state.schedule.location.zoneId
@@ -505,8 +519,8 @@ private fun RingCountdown(state: TodayUiState.Ready, isFriday: Boolean, modifier
         contentAlignment = Alignment.Center
     ) {
         val drawIn = rememberDrawIn()
-        val progress by animateFloatAsState(state.next.progress(state.now), DeenMotion.gentle(), label = "ring")
-        ProgressRing(progress * drawIn, gradient.content)
+        val progress = animateFloatAsState(state.next.progress(state.now), DeenMotion.gentle(), label = "ring")
+        ProgressRing({ progress.value * drawIn() }, gradient.content)
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             // When the next prayer changes, the old name lifts away and the new one rises in.
             AnimatedContent(
@@ -518,7 +532,7 @@ private fun RingCountdown(state: TodayUiState.Ready, isFriday: Boolean, modifier
                 label = "nextPrayer"
             ) { shown -> Text(shown, style = MaterialTheme.typography.headlineMedium, color = gradient.content) }
             CompositionLocalProvider(LocalContentColor provides gradient.content) {
-                Countdown(Duration.between(state.now, state.next.at).coerceAtLeast(Duration.ZERO), name, 34f)
+                Countdown(clock, state.next.at, name, 34f)
             }
             Text(
                 stringResource(R.string.feature_today_at, timeFormatter.format(state.next.at.atZone(zone))),
@@ -530,33 +544,21 @@ private fun RingCountdown(state: TodayUiState.Ready, isFriday: Boolean, modifier
 }
 
 /**
- * Time elapsed towards the next prayer. Sleek adds a soft light behind the countdown that slowly
- * breathes, an arc that brightens towards its end, and a glowing tip where time has reached.
+ * Time elapsed towards the next prayer. Sleek adds a soft light behind the countdown, an arc that
+ * brightens towards its end, and a glowing tip where time has reached.
  */
 @Composable
-private fun ProgressRing(progress: Float, color: Color) {
+private fun ProgressRing(progress: () -> Float, color: Color) {
     val look = DeenTheme.look
-    // (Not in Liquid: a light that never stops changing would keep every pane of glass re-rendering.)
-    val breath = if (look.motion && !look.liquid) {
-        val value by rememberInfiniteTransition(label = "halo").animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(4_200, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-            label = "breath"
-        )
-        value
-    } else {
-        0.5f
-    }
     Canvas(Modifier.fillMaxSize()) {
         val stroke = 6.dp.toPx()
         val inset = stroke / 2
         val arcSize = Size(size.width - stroke, size.height - stroke)
-        val shown = progress.coerceIn(0f, 1f)
+        val shown = progress().coerceIn(0f, 1f)
         if (look.sleek) {
-            val halo = size.minDimension * (0.52f + 0.05f * breath)
+            val halo = size.minDimension * 0.545f
             drawCircle(
-                Brush.radialGradient(listOf(color.copy(alpha = 0.10f + 0.07f * breath), Color.Transparent), center, halo),
+                Brush.radialGradient(listOf(color.copy(alpha = 0.135f), Color.Transparent), center, halo),
                 radius = halo
             )
         }
@@ -580,14 +582,15 @@ private fun ProgressRing(progress: Float, color: Color) {
         val angle = Math.toRadians(360.0 * shown - 90.0)
         val radius = (size.minDimension - stroke) / 2f
         val tip = center + Offset((cos(angle) * radius).toFloat(), (sin(angle) * radius).toFloat())
-        drawCircle(color.copy(alpha = 0.18f + 0.12f * breath), radius = stroke * 1.9f, center = tip)
+        drawCircle(color.copy(alpha = 0.24f), radius = stroke * 1.9f, center = tip)
         drawCircle(color, radius = stroke * 0.95f, center = tip)
     }
 }
 
 /** HH:MM:SS for the eye; TalkBack hears a polite minute-level sentence instead of every second. */
 @Composable
-private fun Countdown(remaining: Duration, prayerName: String, sizeSp: Float) {
+private fun Countdown(clock: () -> Instant, to: Instant, prayerName: String, sizeSp: Float) {
+    val remaining = Duration.between(clock(), to).coerceAtLeast(Duration.ZERO)
     val hours = remaining.toHours().toInt()
     val minutes = (remaining.toMinutes() % 60).toInt()
     val seconds = (remaining.seconds % 60).toInt()
@@ -696,8 +699,8 @@ private fun BelowTheTimes(
     val lastRead = extras.lastRead
     val surah = extras.lastReadSurah
     if (plan != null && pages != null) {
-        val progress = remember(plan, lastRead, pages, schedule.date) { KhatmahProgress.of(plan, lastRead, pages, schedule.date) }
-        val target = lastRead?.takeIf { pages.pageOf(it) >= plan.startPage && !progress.complete } ?: pages.start(progress.todayFrom)
+        val progress = remember(plan, pages, schedule.date) { KhatmahProgress.of(plan, pages, schedule.date) }
+        val target = plan.reached?.takeIf { !progress.complete } ?: pages.start(progress.todayFrom)
         KhatmahCard(progress, onOpen = { actions.onOpenQuran(target.surah, target.ayah) }, modifier = Modifier.enter(2))
     } else if (lastRead != null && surah != null) {
         DeenCard(onClick = { actions.onOpenQuran(lastRead.surah, lastRead.ayah) }, modifier = Modifier.enter(2)) {
@@ -972,7 +975,7 @@ private fun PrayerList(state: TodayUiState.Ready, prayed: Set<Prayer>, isFriday:
                 else -> null
             },
             isNext = isNext,
-            isMuted = (at.isBefore(now) && !isNext) || prayer == Prayer.SUNRISE,
+            isMuted = (!at.isAfter(now) && !isNext) || prayer == Prayer.SUNRISE,
             mode = state.alerts.modeFor(prayer),
             onCycleAlert = { rows.onCycleAlert(prayer) },
             prayed = if (prayer.isPrayer) prayer in prayed else null,
@@ -981,7 +984,7 @@ private fun PrayerList(state: TodayUiState.Ready, prayed: Set<Prayer>, isFriday:
             onTogglePrayed = { rows.onTogglePrayed(prayer, prayer !in prayed) }
         )
     }
-    NightLine(remember(schedule.timeline, now.epochSecond / 60) { NightTimes.of(schedule.timeline, now) }, zone)
+    NightLine(remember(schedule.timeline, now) { NightTimes.of(schedule.timeline, now) }, zone)
 }
 
 /** Under the times: the middle of the night and the start of its last third. */

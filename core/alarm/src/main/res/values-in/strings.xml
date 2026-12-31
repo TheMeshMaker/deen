@@ -24,7 +24,7 @@
         <item quantity="other">Azan sudah %1$d menit yang lalu. Salat tepat waktu termasuk amal yang paling dicintai Allah.</item>
     </plurals>
     <string name="core_alarm_after_action">Zikir setelah salat</string>
-    <string name="core_alarm_voice_default">Deen</string>
+    <string name="core_alarm_voice_default">Masjidil Haram, Makkah</string>
     <string name="core_alarm_voice_traditional">Tradisional</string>
     <string name="core_alarm_voice_aaqib">Aaqib Azeez</string>
     <string name="core_alarm_voice_custom">Rekaman Anda sendiri</string>

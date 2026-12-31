@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -41,23 +42,21 @@ data class HadithHomeUiState(
 
 @HiltViewModel
 class HadithHomeViewModel @Inject constructor(private val content: ContentRepository, private val clock: Clock) : ViewModel() {
-    private val _uiState = MutableStateFlow(HadithHomeUiState())
-    val uiState: StateFlow<HadithHomeUiState> = _uiState
-
-    init {
-        viewModelScope.launch {
-            val today = LocalDate.now(clock.withZone(ZoneId.systemDefault()))
-            val nawawi = content.nawawi()
-            val facts = content.prophetFacts()
-            _uiState.value = HadithHomeUiState(
+    /** Worked out again whenever the tab comes back on screen, so the hadith changes with the day. */
+    val uiState: StateFlow<HadithHomeUiState> = flow {
+        val today = LocalDate.now(clock.withZone(ZoneId.systemDefault()))
+        val nawawi = content.nawawi()
+        val facts = content.prophetFacts()
+        emit(
+            HadithHomeUiState(
                 dailyHadith = DailyContent.pick(nawawi, today, DailyContent.HADITH_SALT),
                 dailyFact = DailyContent.pick(facts, today, DailyContent.FACT_SALT),
                 nawawiCount = nawawi.size,
                 factCount = facts.size,
                 collections = content.hadithCollections()
             )
-        }
-    }
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HadithHomeUiState())
 }
 
 data class NawawiUiState(val hadiths: List<Hadith> = emptyList(), val reading: ReadingSettings = ReadingSettings(), val start: Int = 1)

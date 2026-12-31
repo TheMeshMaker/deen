@@ -13,9 +13,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,22 +24,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -51,7 +42,9 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.themeshmaker.dunya.core.designsystem.component.GeometricPattern
+import io.github.themeshmaker.dunya.core.designsystem.component.DeenCard
+import io.github.themeshmaker.dunya.core.designsystem.component.DeenScaffold
+import io.github.themeshmaker.dunya.core.designsystem.component.GradientHero
 import io.github.themeshmaker.dunya.core.designsystem.icon.DeenIcons
 import io.github.themeshmaker.dunya.core.designsystem.theme.DeenTheme
 import io.github.themeshmaker.dunya.core.model.AlertKind
@@ -106,7 +99,6 @@ private fun Context.startFirst(intents: List<Intent>) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ReliabilityScreen(
     state: ReliabilityUiState,
@@ -116,19 +108,10 @@ private fun ReliabilityScreen(
     onConfirm: (StepId, Boolean) -> Unit,
     onTest: () -> Unit
 ) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.feature_reliability_title)) },
-                navigationIcon = {
-                    if (!setup) {
-                        IconButton(onClick = onDone) {
-                            Icon(painterResource(DeenIcons.Back), contentDescription = stringResource(R.string.feature_reliability_back))
-                        }
-                    }
-                }
-            )
-        },
+    DeenScaffold(
+        title = stringResource(R.string.feature_reliability_title),
+        onBack = if (setup) null else onDone,
+        backLabel = stringResource(R.string.feature_reliability_back),
         bottomBar = {
             if (setup) {
                 Button(
@@ -141,13 +124,14 @@ private fun ReliabilityScreen(
             }
         }
     ) { padding ->
+        val look = DeenTheme.look
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = look.gutter, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(look.gap)
         ) {
             ProgressHeader(state)
             state.steps.forEach { step -> StepCard(step, onFix, onConfirm) }
@@ -160,13 +144,7 @@ private fun ReliabilityScreen(
 @Composable
 private fun ProgressHeader(state: ReliabilityUiState) {
     val gradient = DeenTheme.gradient
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.extraLarge)
-            .background(gradient.brush)
-    ) {
-        GeometricPattern(color = gradient.pattern, modifier = Modifier.matchParentSize())
+    GradientHero(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp)) {
             Text(
                 stringResource(R.string.feature_reliability_progress, state.doneCount, state.steps.size),
@@ -184,12 +162,8 @@ private fun ProgressHeader(state: ReliabilityUiState) {
 
 @Composable
 private fun StepCard(step: Step, onFix: (StepId) -> Unit, onConfirm: (StepId, Boolean) -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    DeenCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Icon(
                     painter = painterResource(if (step.done) DeenIcons.Ok else DeenIcons.Problem),
@@ -230,12 +204,8 @@ private fun StepCard(step: Step, onFix: (StepId) -> Unit, onConfirm: (StepId, Bo
 
 @Composable
 private fun TestCard(state: ReliabilityUiState, onTest: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    DeenCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.feature_reliability_test_title), style = MaterialTheme.typography.titleMedium)
             Text(
                 stringResource(R.string.feature_reliability_test_body),
@@ -266,12 +236,8 @@ private fun TestCard(state: ReliabilityUiState, onTest: () -> Unit) {
 @Composable
 private fun LogCard(state: ReliabilityUiState) {
     val timeFormatter = rememberTimeFormatter()
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    DeenCard {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.feature_reliability_log_title), style = MaterialTheme.typography.titleMedium)
             if (state.log.isEmpty()) {
                 Text(

@@ -110,11 +110,22 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 @Composable
 internal fun QuranReaderScreenRoute(
     onBack: () -> Unit,
-    onOpenSurah: (Int) -> Unit,
+    onOpenInPlace: (surah: Int, ayah: Int) -> Unit,
     onOpenTafsir: (surah: Int, ayah: Int) -> Unit,
     viewModel: QuranReaderViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // Chosen when the reader opens; switching saves the choice and opens the other view at the same verse.
+    var pageView by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(state.loaded) { if (state.loaded && pageView == null) pageView = state.reading.pageView }
+    if (state.loaded && (pageView ?: state.reading.pageView)) {
+        MushafScreenRoute(
+            onBack = onBack,
+            onVerseView = { surah, ayah -> viewModel.setPageView(false) { onOpenInPlace(surah, ayah) } },
+            onOpenTafsir = onOpenTafsir
+        )
+        return
+    }
     val playerMode by viewModel.playerMode.collectAsStateWithLifecycle()
     val audio by viewModel.audioState.collectAsStateWithLifecycle()
     val highlight by viewModel.highlight.collectAsStateWithLifecycle()
@@ -136,6 +147,14 @@ internal fun QuranReaderScreenRoute(
         backLabel = stringResource(UiR.string.core_ui_back),
         largeTitle = false,
         actions = {
+            IconButton(
+                onClick = {
+                    val ayah = listState.firstVisibleItemIndex.coerceAtLeast(1)
+                    surah?.let { viewModel.setPageView(true) { onOpenInPlace(it.number, ayah) } }
+                }
+            ) {
+                Icon(painterResource(DeenIcons.Quran), contentDescription = stringResource(R.string.feature_quran_page_view))
+            }
             IconButton(onClick = { menuOpen = true }) {
                 Icon(painterResource(DeenIcons.MoreVert), contentDescription = stringResource(R.string.feature_quran_more))
             }
@@ -203,7 +222,10 @@ internal fun QuranReaderScreenRoute(
                 if (state.startAyah > 1) listState.scrollToItem(state.startAyah.coerceAtMost(state.ayahs.size))
                 positioned = true
             }
-            snapshotFlow { listState.firstVisibleItemIndex }.distinctUntilChanged().collect { index ->
+            // At the end of the list the last verse has been reached, though it never becomes the first on screen.
+            snapshotFlow {
+                if (listState.canScrollForward) listState.firstVisibleItemIndex else state.ayahs.size
+            }.distinctUntilChanged().collect { index ->
                 if (positioned) viewModel.onVisible(index.coerceIn(1, state.ayahs.size))
             }
         }
@@ -246,12 +268,12 @@ internal fun QuranReaderScreenRoute(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     if (surah.number > 1) {
-                        OutlinedButton(onClick = { onOpenSurah(surah.number - 1) }, modifier = Modifier.weight(1f)) {
+                        OutlinedButton(onClick = { onOpenInPlace(surah.number - 1, 1) }, modifier = Modifier.weight(1f)) {
                             Text(stringResource(R.string.feature_quran_previous))
                         }
                     }
                     if (surah.number < 114) {
-                        OutlinedButton(onClick = { onOpenSurah(surah.number + 1) }, modifier = Modifier.weight(1f)) {
+                        OutlinedButton(onClick = { onOpenInPlace(surah.number + 1, 1) }, modifier = Modifier.weight(1f)) {
                             Text(stringResource(R.string.feature_quran_next))
                         }
                     }
@@ -427,7 +449,7 @@ private fun highlightWords(text: String, word: Int?, green: Color): AnnotatedStr
 
 /** Floating bar of player mode: reciter, verse, previous / play-pause / next, close. */
 @Composable
-private fun PlayerBar(
+internal fun PlayerBar(
     audio: QuranAudioState,
     reciterName: String,
     onPlay: () -> Unit,
@@ -510,7 +532,7 @@ private fun PlayerBar(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AyahActionsSheet(
+internal fun AyahActionsSheet(
     surah: Surah,
     ayah: Ayah,
     bookmarked: Boolean,
@@ -676,7 +698,7 @@ internal fun tafsirStyle(): TextStyle = DeenTextStyles.arabicBody.copy(
 )
 
 @Composable
-private fun ReciterDialog(selected: Reciter, onSelect: (Reciter) -> Unit, onDismiss: () -> Unit) {
+internal fun ReciterDialog(selected: Reciter, onSelect: (Reciter) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.feature_quran_reciter)) },
@@ -714,12 +736,12 @@ internal fun TextStyle.scaled(scale: Float) = copy(fontSize = fontSize * scale, 
 
 private fun citation(surah: Surah, ayah: Int) = "﴿${surah.arabicName} ${ayah.toString().map { '٠' + (it - '0') }.joinToString("")}﴾"
 
-private fun Context.copy(text: String, surah: Surah, ayah: Int) {
+internal fun Context.copy(text: String, surah: Surah, ayah: Int) {
     getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(surah.arabicName, "$text ${citation(surah, ayah)}"))
     Toast.makeText(this, UiR.string.core_ui_copied, Toast.LENGTH_SHORT).show()
 }
 
-private fun Context.shareAyah(text: String, surah: Surah, ayah: Int) {
+internal fun Context.shareAyah(text: String, surah: Surah, ayah: Int) {
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "$text ${citation(surah, ayah)}")
     startActivity(Intent.createChooser(send, null))
 }

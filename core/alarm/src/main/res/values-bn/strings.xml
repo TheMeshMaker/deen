@@ -27,7 +27,7 @@
         <item quantity="other">আজান হয়েছে %1$d মিনিট আগে। সময়মতো নামাজ আল্লাহর কাছে সবচেয়ে প্রিয় আমলগুলোর একটি।</item>
     </plurals>
     <string name="core_alarm_after_action">নামাজের পরের জিকির</string>
-    <string name="core_alarm_voice_default">Deen</string>
+    <string name="core_alarm_voice_default">মসজিদুল হারাম, মক্কা</string>
     <string name="core_alarm_voice_traditional">ঐতিহ্যবাহী</string>
     <string name="core_alarm_voice_aaqib">Aaqib Azeez</string>
     <string name="core_alarm_voice_custom">আপনার নিজের রেকর্ডিং</string>

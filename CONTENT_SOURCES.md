@@ -36,7 +36,7 @@ full collections are Arabic only until an English translation with a clear licen
 
 | Voice | Where | Source | Licence |
 |---|---|---|---|
-| "Deen" (default, 2:34) | `core/alarm/src/main/res/raw/adhan_default.ogg` | ["Beautiful adhan.ogg"](https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg) by Adam-synagda, Wikimedia Commons | CC0 1.0 |
+| "Masjid al-Haram, Makkah" (default, 3:07) | `core/alarm/src/main/res/raw/adhan_default.ogg` | ["Adhan, Great Mosque of Mecca - Jan 21, 2013.webm"](https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm) by Seyfula Islam, Wikimedia Commons. Changed: sound only, trimmed to the adhan, mono, light noise reduction, loudness adjusted. | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | "Traditional" (3:03) | `core/alarm/src/main/res/raw/adhan_traditional.ogg` | ["Azan.ogg"](https://commons.wikimedia.org/wiki/File:Azan.ogg) by Andrewler, Wikimedia Commons, unmodified | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | "Aaqib Azeez" (1:27) | `core/alarm/src/main/res/raw/adhan_aaqib.ogg` | ["The Adhan - Muslim Call to Prayer - Aaqib Azeez.mp3"](https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3) by Atcovi, Wikimedia Commons. Changed: loudness normalised (−9 LUFS) and converted to Ogg Vorbis. | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the changed file is under the same licence |
 | Your own recording | copied into the app's device-protected storage | Picked by the user | The user's own |
