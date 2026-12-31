@@ -1290,43 +1290,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deen"
+            "value": "Masjid al-Haram, Makkah"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "دِين"
+            "value": "المسجد الحرام، مكة"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "دین"
+            "value": "مسجد الحرام، مکہ"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deen"
+            "value": "Masjidil Haram, Makkah"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deen"
+            "value": "Mescid-i Haram, Mekke"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deen"
+            "value": "মসজিদুল হারাম, মক্কা"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deen"
+            "value": "Grande Mosquée de La Mecque"
           }
         }
       }
@@ -12560,43 +12560,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap a verse while reading to bookmark it."
+            "value": "Press and hold a verse while reading to bookmark it."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اضغط على آية أثناء القراءة لتضع عليها علامة."
+            "value": "اضغط مطوّلًا على آية أثناء القراءة لتضع عليها علامة."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "پڑھتے ہوئے کسی آیت پر تھپتھپا کر نشانی لگائیں۔"
+            "value": "پڑھتے ہوئے کسی آیت کو دبا کر رکھیں تاکہ نشانی لگے۔"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ketuk ayat saat membaca untuk menandainya."
+            "value": "Tekan lama sebuah ayat saat membaca untuk menandainya."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Okurken bir ayete dokunarak yer imi ekleyin."
+            "value": "Yer imi eklemek için okurken bir ayete basılı tutun."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "পড়ার সময় কোনো আয়াতে ট্যাপ করে বুকমার্ক করুন।"
+            "value": "বুকমার্ক করতে পড়ার সময় কোনো আয়াত চেপে ধরে রাখুন।"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touchez un verset pendant la lecture pour le marquer."
+            "value": "Appuyez longuement sur un verset pendant la lecture pour le marquer."
           }
         }
       }
@@ -12738,6 +12738,194 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reprendre"
+          }
+        }
+      }
+    },
+    "feature_quran_found_nothing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing found. Try fewer words, or a different spelling."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا نتائج. جرّب كلمات أقل أو كتابةً أخرى."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کچھ نہیں ملا۔ کم الفاظ یا مختلف املا آزمائیں۔"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ditemukan. Coba lebih sedikit kata atau ejaan lain."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonuç yok. Daha az kelime veya farklı bir yazım deneyin."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কিছু পাওয়া যায়নি। কম শব্দ বা অন্য বানান দিয়ে চেষ্টা করুন।"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun résultat. Essayez avec moins de mots ou une autre orthographe."
+          }
+        }
+      }
+    },
+    "feature_quran_found_verses": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verses"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الآيات"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آیات"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayat"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayetler"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আয়াত"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versets"
+          }
+        }
+      }
+    },
+    "feature_quran_go": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتقال"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جائیں"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "যান"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aller"
+          }
+        }
+      }
+    },
+    "feature_quran_go_to_page": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go to page"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الانتقال إلى صفحة"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صفحے پر جائیں"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka halaman"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sayfaya git"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পৃষ্ঠায় যান"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aller à la page"
           }
         }
       }
@@ -14018,7 +14206,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ترجمة المعنى: محمد مارمادوك بكثال (1930)"
+            "value": "ترجمة المعنى: محمد مارمادوك بكثال (١٩٣٠)"
           }
         },
         "ur": {
@@ -14284,6 +14472,100 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verset suivant"
+          }
+        }
+      }
+    },
+    "feature_quran_page": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page %1$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صفحة %1$@"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صفحہ %1$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halaman %1$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sayfa %1$@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পৃষ্ঠা %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page %1$@"
+          }
+        }
+      }
+    },
+    "feature_quran_page_view": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page view"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض الصفحات"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صفحہ وار"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampilan halaman"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sayfa görünümü"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পৃষ্ঠা অনুযায়ী"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vue par page"
           }
         }
       }
@@ -14905,43 +15187,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Search surahs"
+            "value": "Surah, or words of a verse"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ابحث عن سورة"
+            "value": "سورة أو كلمات من آية"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "سورتیں تلاش کریں"
+            "value": "سورت یا آیت کے الفاظ"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cari surah"
+            "value": "Surah atau kata dalam ayat"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sure ara"
+            "value": "Sure veya ayetten kelimeler"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "সূরা খুঁজুন"
+            "value": "সূরা বা আয়াতের শব্দ"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rechercher une sourate"
+            "value": "Sourate ou mots d’un verset"
           }
         }
       }
@@ -15647,6 +15929,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "Options du verset"
+          }
+        }
+      }
+    },
+    "feature_quran_verse_view": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verse by verse"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آية آية"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آیت بہ آیت"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayat per ayat"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayet ayet"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আয়াত অনুযায়ী"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verset par verset"
           }
         }
       }
@@ -21311,43 +21640,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wikimedia Commons: “Beautiful adhan” (CC0), “Azan” by Andrewler (CC BY-SA 4.0), “The Adhan – Aaqib Azeez” uploaded by Atcovi (CC BY-SA 4.0, loudness adjusted)."
+            "value": "Wikimedia Commons: “Adhan, Great Mosque of Mecca” by Seyfula Islam (CC BY 3.0, shortened and loudness adjusted), “Azan” by Andrewler (CC BY-SA 4.0), “The Adhan – Aaqib Azeez” uploaded by Atcovi (CC BY-SA 4.0, loudness adjusted)."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "من ويكيميديا كومنز: «Beautiful adhan» (CC0)، و«Azan» من Andrewler (CC BY-SA 4.0)، و«The Adhan – Aaqib Azeez» من رفع Atcovi (CC BY-SA 4.0، مع ضبط مستوى الصوت)."
+            "value": "من ويكيميديا كومنز: «Adhan, Great Mosque of Mecca» من Seyfula Islam (CC BY 3.0، مع القص وضبط الصوت)، و«Azan» من Andrewler (CC BY-SA 4.0)، و«The Adhan – Aaqib Azeez» من رفع Atcovi (CC BY-SA 4.0، مع ضبط مستوى الصوت)."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wikimedia Commons: “Beautiful adhan” (CC0)، Andrewler کی “Azan” (CC BY-SA 4.0)، Atcovi کی اپ لوڈ کردہ “The Adhan – Aaqib Azeez” (CC BY-SA 4.0، آواز برابر کی گئی)۔"
+            "value": "Wikimedia Commons: Seyfula Islam کی “Adhan, Great Mosque of Mecca” (CC BY 3.0، تراشی اور آواز برابر کی گئی)، Andrewler کی “Azan” (CC BY-SA 4.0)، Atcovi کی اپ لوڈ کردہ “The Adhan – Aaqib Azeez” (CC BY-SA 4.0، آواز برابر کی گئی)۔"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wikimedia Commons: “Beautiful adhan” (CC0), “Azan” oleh Andrewler (CC BY-SA 4.0), “The Adhan – Aaqib Azeez” diunggah oleh Atcovi (CC BY-SA 4.0, kenyaringan disesuaikan)."
+            "value": "Wikimedia Commons: “Adhan, Great Mosque of Mecca” oleh Seyfula Islam (CC BY 3.0, dipotong dan kenyaringan disesuaikan), “Azan” oleh Andrewler (CC BY-SA 4.0), “The Adhan – Aaqib Azeez” diunggah oleh Atcovi (CC BY-SA 4.0, kenyaringan disesuaikan)."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wikimedia Commons: “Beautiful adhan” (CC0), Andrewler'dan “Azan” (CC BY-SA 4.0), Atcovi'nin yüklediği “The Adhan – Aaqib Azeez” (CC BY-SA 4.0, ses düzeyi ayarlandı)."
+            "value": "Wikimedia Commons: Seyfula Islam'dan “Adhan, Great Mosque of Mecca” (CC BY 3.0, kırpıldı ve ses düzeyi ayarlandı), Andrewler'dan “Azan” (CC BY-SA 4.0), Atcovi'nin yüklediği “The Adhan – Aaqib Azeez” (CC BY-SA 4.0, ses düzeyi ayarlandı)."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wikimedia Commons: “Beautiful adhan” (CC0), Andrewler-এর “Azan” (CC BY-SA 4.0), Atcovi-র আপলোড করা “The Adhan – Aaqib Azeez” (CC BY-SA 4.0, শব্দমাত্রা সমন্বিত)।"
+            "value": "Wikimedia Commons: Seyfula Islam-এর “Adhan, Great Mosque of Mecca” (CC BY 3.0, ছাঁটা ও শব্দমাত্রা সমন্বিত), Andrewler-এর “Azan” (CC BY-SA 4.0), Atcovi-র আপলোড করা “The Adhan – Aaqib Azeez” (CC BY-SA 4.0, শব্দমাত্রা সমন্বিত)।"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wikimedia Commons : « Beautiful adhan » (CC0), « Azan » par Andrewler (CC BY-SA 4.0), « The Adhan – Aaqib Azeez » publié par Atcovi (CC BY-SA 4.0, volume ajusté)."
+            "value": "Wikimedia Commons : « Adhan, Great Mosque of Mecca » par Seyfula Islam (CC BY 3.0, raccourci et volume ajusté), « Azan » par Andrewler (CC BY-SA 4.0), « The Adhan – Aaqib Azeez » publié par Atcovi (CC BY-SA 4.0, volume ajusté)."
           }
         }
       }
@@ -22345,43 +22674,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The same app in four looks. Colours stay as you chose them."
+            "value": "The same app with a different look. Colours stay as you chose them."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "التطبيق نفسه بأربعة أشكال، وتبقى الألوان كما اخترتها."
+            "value": "التطبيق نفسه بشكل مختلف، وتبقى الألوان كما اخترتها."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "ایک ہی ایپ چار انداز میں۔ رنگ وہی رہتے ہیں جو آپ نے چنے۔"
+            "value": "وہی ایپ، مختلف انداز میں۔ رنگ وہی رہتے ہیں جو آپ نے چنے۔"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aplikasi yang sama dalam empat tampilan. Warna tetap seperti pilihan Anda."
+            "value": "Aplikasi yang sama dengan tampilan berbeda. Warna tetap seperti pilihan Anda."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aynı uygulama dört görünümde. Renkler seçtiğiniz gibi kalır."
+            "value": "Aynı uygulama, farklı bir görünümle. Renkler seçtiğiniz gibi kalır."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "একই অ্যাপ চার রূপে। রং আপনার বাছাই মতোই থাকে।"
+            "value": "একই অ্যাপ, ভিন্ন রূপে। রং আপনার বাছাই মতোই থাকে।"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La même appli sous quatre apparences. Les couleurs restent celles que vous avez choisies."
+            "value": "La même appli, avec une autre apparence. Les couleurs restent celles que vous avez choisies."
           }
         }
       }
@@ -23103,7 +23432,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يبدو الملف تسجيلًا صالحًا للتشغيل (من 3 ثوانٍ إلى 15 دقيقة)."
+            "value": "لا يبدو الملف تسجيلًا صالحًا للتشغيل (من ٣ ثوانٍ إلى ١٥ دقيقة)."
           }
         },
         "ur": {
@@ -23197,7 +23526,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اختر أي ملف صوتي من هاتفك، حتى 25 ميغابايت. يحتفظ دِين بنسخة منه، فيعمل حتى لو نقلت الأصل أو حذفته."
+            "value": "اختر أي ملف صوتي من هاتفك، حتى ٢٥ ميغابايت. يحتفظ دِين بنسخة منه، فيعمل حتى لو نقلت الأصل أو حذفته."
           }
         },
         "ur": {
@@ -23385,7 +23714,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حجم الملف أكبر من 25 ميغابايت."
+            "value": "حجم الملف أكبر من ٢٥ ميغابايت."
           }
         },
         "ur": {
