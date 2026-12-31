@@ -426,9 +426,9 @@ private fun KhatmahCard(state: QuranHomeUiState, onOpen: (Int, Int) -> Unit, onP
         }
         if (progress != null && pages != null) {
             ThinProgress(progress.fraction, Modifier.padding(top = 12.dp))
-            if (progress.ahead < 0 && !progress.complete) {
+            if (progress.behind > 0) {
                 Text(
-                    pluralStringResource(R.plurals.feature_quran_khatmah_behind, -progress.ahead, localDigits(-progress.ahead)),
+                    pluralStringResource(R.plurals.feature_quran_khatmah_behind, progress.behind, localDigits(progress.behind)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(top = 6.dp)

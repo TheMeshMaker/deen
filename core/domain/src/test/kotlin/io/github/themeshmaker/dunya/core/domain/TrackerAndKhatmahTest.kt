@@ -80,13 +80,15 @@ class KhatmahTest {
         assertEquals(1, first.todayFrom)
         assertEquals(2, first.todayTo)
         assertEquals(2, first.pagesLeftToday)
+        assertEquals(0, first.behind)
 
         val third = KhatmahProgress.of(plan.copy(reached = QuranPosition(2, 5)), pages, start.plusDays(2))
         assertEquals(2, third.pagesRead)
         assertEquals(3, third.todayFrom)
         assertEquals(6, third.todayTo)
         assertEquals(4, third.pagesLeftToday)
-        assertEquals(-4, third.ahead)
+        // Four pages were due by yesterday, two are read; today's own two are not late yet.
+        assertEquals(2, third.behind)
     }
 
     @Test
@@ -94,7 +96,7 @@ class KhatmahTest {
         val progress = KhatmahProgress.of(KhatmahPlan(start, days = 5, reached = QuranPosition(2, 11)), pages, start)
         assertEquals(5, progress.pagesRead)
         assertEquals(0, progress.pagesLeftToday)
-        assertTrue(progress.ahead > 0)
+        assertEquals(0, progress.behind)
     }
 
     @Test
