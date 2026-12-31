@@ -223,8 +223,8 @@ private struct KhatmahRow: View {
                     Text(Formats.localDigits("\(Int(progress.fraction * 100))%")).font(.headline).foregroundStyle(.tint)
                 }
                 ProgressView(value: progress.fraction)
-                if progress.ahead < 0, !progress.complete {
-                    Text(LP("feature_quran_khatmah_behind", -progress.ahead)).font(.caption).foregroundStyle(.red)
+                if progress.behind > 0 {
+                    Text(LP("feature_quran_khatmah_behind", progress.behind)).font(.caption).foregroundStyle(.red)
                 }
                 HStack {
                     Button(L(progress.complete ? "feature_quran_khatmah_new" : "feature_quran_khatmah_end"), role: progress.complete ? nil : .destructive) {

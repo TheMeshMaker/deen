@@ -26,6 +26,7 @@ final class WalkthroughTests: XCTestCase {
         // Quran: continue reading, player mode with the green word, a verse's tafsir.
         tab("Quran")
         open("continueReading", wait: 4)
+        XCTAssertTrue(element("verse-10").exists && !element("verse-1").exists, "The reader didn't open where reading stopped")
         if element("readerMenu").waitForExistence(timeout: 5) {
             element("readerMenu").tap()
             pause(1)

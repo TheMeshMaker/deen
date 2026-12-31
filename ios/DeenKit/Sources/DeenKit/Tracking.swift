@@ -275,8 +275,8 @@ public struct KhatmahProgress: Sendable {
     public let todayFrom: Int
     public let todayTo: Int
     public let pagesLeftToday: Int
-    /// Positive: pages ahead of schedule; negative: behind.
-    public let ahead: Int
+    /// Pages of earlier days not read yet (today's own portion isn't late until tomorrow).
+    public let behind: Int
     public let complete: Bool
 
     public var fraction: Double { totalPages == 0 ? 0 : Double(pagesRead) / Double(totalPages) }
@@ -293,7 +293,7 @@ public struct KhatmahProgress: Sendable {
         return KhatmahProgress(
             plan: plan, day: day, pagesRead: read, totalPages: total,
             todayFrom: min(plan.startPage + read, pages.count), todayTo: min(plan.startPage + dueToday - 1, pages.count),
-            pagesLeftToday: max(dueToday - read, 0), ahead: read - dueToday, complete: complete
+            pagesLeftToday: max(dueToday - read, 0), behind: max(due(by: day - 1) - read, 0), complete: complete
         )
     }
 }

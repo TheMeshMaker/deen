@@ -293,12 +293,13 @@ private func method(_ name: String) -> CalculationMethod {
     let start = LocalDay(year: 2026, month: 10, day: 1)
     let plan = KhatmahPlan(startedOn: start, days: 30)
     let first = KhatmahProgress.of(plan, pages: pages, today: start)
-    #expect(first.todayFrom == 1 && first.todayTo == 21 && first.pagesLeftToday == 21)
+    #expect(first.todayFrom == 1 && first.todayTo == 21 && first.pagesLeftToday == 21 && first.behind == 0)
     func at(_ surah: Int, _ ayah: Int) -> KhatmahPlan {
         KhatmahPlan(startedOn: start, days: 30, reached: QuranPosition(surah: surah, ayah: ayah))
     }
     let later = KhatmahProgress.of(at(2, 142), pages: pages, today: start.adding(days: 1))
-    #expect(later.pagesRead == 21)
+    #expect(later.pagesRead == 21 && later.behind == 0)
+    #expect(KhatmahProgress.of(at(2, 142), pages: pages, today: start.adding(days: 3)).behind == 40)
     #expect(later.todayTo == 41)
     #expect(KhatmahProgress.of(at(114, 6), pages: pages, today: start).complete)
     // Reading elsewhere leaves the khatmah where it is; reading on from it, a page or two at a time, moves it.

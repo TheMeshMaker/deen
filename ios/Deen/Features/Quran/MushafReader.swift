@@ -28,24 +28,32 @@ struct MushafReader: View {
     }
 
     var body: some View {
-        ScrollView(.horizontal) {
-            LazyHStack(spacing: 0) {
-                // Page 1 is the rightmost.
-                ForEach((1...quran.pages.count).reversed(), id: \.self) { number in
-                    MushafPage(
-                        number: number, parts: { quran.page(number) }, accent: theme.accent, dark: scheme == .dark,
-                        bookmarks: model.settings.bookmarks, marked: marked, onVerse: onVerse
-                    )
-                    .containerRelativeFrame([.horizontal, .vertical])
+        // A sideways scroll view reaches under the bars, so each page keeps itself between them.
+        GeometryReader { screen in
+            let bars = screen.safeAreaInsets
+            ScrollView(.horizontal) {
+                LazyHStack(spacing: 0) {
+                    // Page 1 is the rightmost.
+                    ForEach((1...quran.pages.count).reversed(), id: \.self) { number in
+                        MushafPage(
+                            number: number, parts: { quran.page(number) }, accent: theme.accent, dark: scheme == .dark,
+                            bookmarks: model.settings.bookmarks, marked: marked, onVerse: onVerse
+                        )
+                        .frame(width: screen.size.width, height: screen.size.height)
+                        .padding(.top, bars.top)
+                        .padding(.bottom, bars.bottom)
+                    }
                 }
+                .scrollTargetLayout()
             }
-            .scrollTargetLayout()
+            .scrollTargetBehavior(.paging)
+            .scrollPosition(id: $page)
+            .scrollIndicators(.hidden)
+            .environment(\.layoutDirection, .leftToRight)
+            .accessibilityIdentifier("mushaf")
+            .ignoresSafeArea(edges: .vertical)
         }
-        .scrollTargetBehavior(.paging)
-        .scrollPosition(id: $page)
-        .scrollIndicators(.hidden)
-        .environment(\.layoutDirection, .leftToRight)
-        .accessibilityIdentifier("mushaf")
+        .ignoresSafeArea(.keyboard)
         .safeAreaInset(edge: .bottom, spacing: 0) { footer }
         .onAppear { arrive(at: page) }
         .onChange(of: page) { _, page in arrive(at: page) }

@@ -207,8 +207,8 @@ private struct VerseReader: View {
     let actions: (Ayah) -> VerseActions
     @Environment(AppModel.self) private var model
     @State private var visible: Int?
-    /// The verse the surah was opened at, until scrolling says which one is at the top.
-    @State private var opened = 1
+    /// The verse the surah was opened at, until scrolling says which one is at the top; nil before it has appeared.
+    @State private var opened: Int?
     @State private var atEnd = false
     @State private var player = QuranPlayer.shared
 
@@ -236,8 +236,11 @@ private struct VerseReader: View {
             }
             .scrollPosition(id: $visible, anchor: .top)
             .onAppear {
-                opened = place.ayah
-                if opened > 1 { proxy.scrollTo(opened, anchor: .top) }
+                let from = place.ayah
+                opened = from
+                if from > 1 { proxy.scrollTo(from, anchor: .top) }
+                // A surah that fits on the screen has been read once it is open.
+                if atEnd { remember() }
             }
             .onChange(of: player.ayah) { _, ayah in
                 guard following, playingHere, let ayah, ayah > 0 else { return }
@@ -257,6 +260,8 @@ private struct VerseReader: View {
     }
 
     private func remember() {
+        // The scroll view reports before the surah has appeared, when it is still at its start.
+        guard let opened else { return }
         place = QuranPosition(surah: surah.number, ayah: atEnd ? surah.ayahCount : visible ?? opened)
     }
 
